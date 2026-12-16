@@ -72,14 +72,17 @@ const page = `<!doctype html>
   <div class="err" id="err" role="alert"></div>
 </form>
 <script>
+// everything in a function scope: the decrypted page is written into this same window, so global names
+// declared here would remain visible to (and clash with) the page's own scripts
+(() => {
 const SALT = "${salt.toString("base64")}", IV = "${iv.toString("base64")}", ITER = ${ITERATIONS};
-const DATA = "${data.toString("base64")}";
+const CIPHER = "${data.toString("base64")}";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function open(pw) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
   const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(SALT), iterations: ITER, hash: "SHA-256" },
     base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-  const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(IV) }, key, b64(DATA)));
+  const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(IV) }, key, b64(CIPHER)));
   try { sessionStorage.setItem("rt345-pw", pw); } catch (_) {}   // this tab only: no new login after a reload
   document.open(); document.write(html); document.close();
 }
@@ -95,6 +98,7 @@ document.getElementById("f").onsubmit = async e => {
   catch (_) { err.textContent = "Şifre yanlış. / Wrong password."; btn.disabled = false; }
 };
 try { const pw = sessionStorage.getItem("rt345-pw"); if (pw) open(pw).catch(() => sessionStorage.removeItem("rt345-pw")); } catch (_) {}
+})();
 </script>
 </body>
 </html>

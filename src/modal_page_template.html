@@ -1271,7 +1271,7 @@ function resetView(nx, nz) {
   mv.controls.target.set(0, H * 0.32, 0); mv.controls.update();
 }
 window.draw3d = function () {
-  const S = DATA.states[state.s], t = S.dirs[state.d], showValues = $("values3d").checked;
+  const S = D.states[state.s], t = S.dirs[state.d], showValues = $("values3d").checked;
   const key = [state.s, state.d, showValues, state.full, state.version, state.lang, css("--line")].join("|");
   if (key === lastKey) return;
   const reset = !group || group.userData.nx !== t.pairs.length || group.userData.nz !== t.modes.length;
@@ -1313,7 +1313,7 @@ window.draw3d = function () {
   if (reset) resetView(nx, nz);
 };
 $("values3d").onchange = () => window.draw3d();
-$("reset3d").onclick = () => { const t = DATA.states[state.s].dirs[state.d]; resetView(t.pairs.length, t.modes.length); };
+$("reset3d").onclick = () => { const t = D.states[state.s].dirs[state.d]; resetView(t.pairs.length, t.modes.length); };
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 mv.renderer.domElement.addEventListener("mousemove", e => {
   const r = mv.renderer.domElement.getBoundingClientRect();
