@@ -29,3 +29,10 @@ SDOF/
 # mod şekli dosyaları ve danışmana ait model/görseller repoya eklenmiyor
 2.Aşama/*
 !2.Aşama/bridge_modes_3d.html
+
+# 3. aşama: hiçbiri repoya eklenmiyor (inşaatçıların dosyaları, notlar, ses kayıtları ve şifresiz sayfa);
+# sayfanın şifreli kopyası docs/index.html olarak yayınlanır (src/encrypt_page.mjs)
+3.Aşama/
+
+# Rapor şekilleri: src/report_figures.py ile yeniden üretilir
+figures/

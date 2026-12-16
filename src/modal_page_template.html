@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rt345 Modal Analiz</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1f22; --muted: #62676e; --line: #d9d7d0;
+    --accent: #2f5bd3; --accent-ink: #ffffff;
+    --mac0: #f4f3ee; --mac1: #1f4fc4; --dmg: #c4552a;
+    --ghost: #8d939b; --sensor: #1d1f22; --neg: #3b6fd8; --mid: #d8d6cf; --pos: #e0682b;
+    --ok: #2e7d4f; --err: #d32f2f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171a; --panel: #1e2125; --ink: #e8e6e1; --muted: #a0a6ae; --line: #33373d;
+      --accent: #7c9cff; --accent-ink: #0d1020;
+      --mac0: #24272c; --mac1: #86a6ff; --dmg: #f08a5d;
+      --ghost: #6c727b; --sensor: #e8e6e1; --mid: #55585e; --ok: #6fcf97; --err: #ff7b72;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #15171a; --panel: #1e2125; --ink: #e8e6e1; --muted: #a0a6ae; --line: #33373d;
+    --accent: #7c9cff; --accent-ink: #0d1020;
+    --mac0: #24272c; --mac1: #86a6ff; --dmg: #f08a5d;
+    --ghost: #6c727b; --sensor: #e8e6e1; --mid: #55585e; --ok: #6fcf97; --err: #ff7b72;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 12px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; padding: 3px 8px; border-radius: 5px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  select, input[type=file] { font: inherit; color: var(--ink); max-width: 100%; }
+  select { padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* ---------- header: title, main tabs, language ---------- */
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 8px 16px 0;
+    background: var(--panel); border-bottom: 1px solid var(--line); }
+  .brand { padding-bottom: 8px; }
+  .brand h1 { font-size: 14px; margin: 0; font-weight: 700; letter-spacing: .01em; }
+  .brand p { margin: 1px 0 0; font-size: 11px; color: var(--muted); }
+  .tabs { display: flex; gap: 2px; align-self: flex-end; margin-left: auto; }
+  .tabs button { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none;
+    padding: 10px 12px 9px; color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+  .tabs button:hover { color: var(--ink); }
+  .lang { padding-bottom: 8px; }
+  .lang button { font-size: 11px; font-weight: 600; min-width: 34px; }
+
+  /* ---------- toolbar: shared state selection + controls of the active tab ---------- */
+  .toolbar { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
+    padding: 8px 16px; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line); }
+  .field { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .caption { font-size: 11px; color: var(--muted); }
+  .segmented { display: inline-flex; flex-wrap: wrap; }
+  .segmented button { border-radius: 0; margin-left: -1px; min-width: 28px; }
+  .segmented button:first-child { border-radius: 5px 0 0 5px; margin-left: 0; }
+  .segmented button:last-child { border-radius: 0 5px 5px 0; }
+  .stepper { display: inline-flex; align-items: stretch; }
+  .stepper button { padding: 3px 7px; }
+  .stepper button:first-child { border-radius: 5px 0 0 5px; }
+  .stepper button:last-child { border-radius: 0 5px 5px 0; }
+  .stepper select { border-radius: 0; margin: 0 -1px; min-width: 120px; font-weight: 600; }
+  label.check { display: flex; gap: 6px; align-items: center; cursor: pointer; white-space: nowrap; }
+  label.check input { margin: 0; }
+  [hidden] { display: none !important; }
+
+  main { padding: 14px 16px 8px; max-width: 1240px; margin: 0 auto; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+  h2 { font-size: 13px; margin: 0 0 4px; font-weight: 650; }
+  h3 { font-size: 12px; margin: 0 0 6px; font-weight: 650; }
+  .sub { color: var(--muted); font-size: 11px; margin: 0 0 10px; }
+  .edited { color: var(--dmg); font-weight: 600; }
+  .scroll { overflow-x: auto; max-width: 100%; }
+  .two { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .two > section { margin-bottom: 0; }
+  @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+
+  /* ---------- 3D bridge ---------- */
+  .viewer { padding: 0; overflow: visible; }
+  .viewer-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .viewer-head .title { margin-right: auto; min-width: 0; }
+  .freq { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .freq b { color: var(--ink); font-weight: 600; }
+  input[type=range] { width: 90px; accent-color: var(--accent); }
+  output { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 36px; }
+  .menu { position: relative; }
+  .menu > summary { list-style: none; cursor: pointer; padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); }
+  .menu > summary::-webkit-details-marker { display: none; }
+  .menu > summary::after { content: " ▾"; color: var(--muted); }
+  .menu[open] > summary { border-color: var(--accent); }
+  .menu .pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 6; display: grid; gap: 7px; padding: 10px 12px; min-width: 200px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / .15); }
+  #scene { position: relative; height: max(440px, calc(100vh - 210px)); overflow: hidden; border-radius: 0 0 8px 8px; }
+  #scene canvas { display: block; }
+  .legend { position: absolute; right: 10px; top: 8px; width: 172px; font-size: 11px; color: var(--muted); pointer-events: none;
+    background: color-mix(in srgb, var(--panel) 85%, transparent); padding: 6px 8px; border-radius: 6px; }
+  .colorbar { height: 7px; border-radius: 4px; border: 1px solid var(--line); }
+  .colorbar.zbar { background: linear-gradient(90deg, var(--neg), var(--mid), var(--pos)); }
+  .colorbar.macbar { width: 140px; background: linear-gradient(90deg, var(--mac0), var(--mac1)); }
+  .colorbar.heat { width: 140px; background: linear-gradient(90deg, #2c3e9e, #2fa4d9 25%, #3bb873 50%, #f2c230 75%, #d7301f); }
+  .colorbar-text { display: flex; justify-content: space-between; margin-top: 2px; }
+  .dash { display: inline-block; width: 18px; vertical-align: middle; border-top: 2px dashed var(--ghost); margin-right: 4px; }
+  .arrow-line { display: inline-block; width: 18px; vertical-align: middle; border-top: 2px solid; margin-right: 4px; }
+  .msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); padding: 16px; text-align: center; }
+  .lbl { font-size: 10px; line-height: 1.2; color: var(--ink); background: color-mix(in srgb, var(--panel) 85%, transparent);
+    padding: 0 3px; border-radius: 3px; pointer-events: none; white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
+  .arrow-lbl { font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
+    background: color-mix(in srgb, var(--panel) 80%, transparent); padding: 0 3px; border-radius: 3px; }
+  .dim { font-size: 11px; color: var(--muted); background: color-mix(in srgb, var(--bg) 85%, transparent);
+    padding: 0 3px; border-radius: 3px; white-space: nowrap; pointer-events: none; }
+  .axis-lbl { font-size: 11px; font-weight: 600; pointer-events: none; }
+  .info { position: relative; display: inline-flex; align-items: center; justify-content: center;
+    width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--muted); color: var(--muted);
+    font-size: 10px; font-style: italic; font-weight: 700; cursor: help; }
+  .info .tooltip { display: none; position: absolute; top: 20px; right: -8px; z-index: 7; width: min(290px, calc(100vw - 32px));
+    padding: 8px 10px; border-radius: 6px; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+    box-shadow: 0 4px 14px rgb(0 0 0 / .15); font: 11.5px/1.45 system-ui, sans-serif; font-style: normal; font-weight: 400; }
+  .info:hover .tooltip, .info:focus .tooltip { display: block; }
+
+  /* ---------- MAC tables ---------- */
+  table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 9px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--muted); font-size: 11px; vertical-align: bottom; }
+  th.grp { text-align: center; border-bottom: 1px solid var(--muted); }
+  td:first-child, th:first-child { text-align: left; }
+  td.mac { min-width: 58px; }
+  td.stat { background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
+  th.stat { color: var(--accent); }
+  td.stat.wide { color: var(--dmg); font-weight: 600; }
+  .gap { border-left: 2px solid var(--line); }
+  tbody tr:hover td { box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent); }
+  .legend-row { display: flex; align-items: center; gap: 6px 10px; font-size: 11px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+  .legend-row b { color: var(--accent); }
+  svg text { font-family: inherit; font-variant-numeric: tabular-nums; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 6px 6px 4px; cursor: pointer; background: var(--panel);
+    font: inherit; color: inherit; text-align: left; }
+  .card:hover { border-color: var(--accent); }
+  .card[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: -1px; background: var(--panel); color: var(--ink); }
+  .card .t { font-weight: 600; font-size: 11.5px; display: flex; justify-content: space-between; gap: 4px; }
+  .card .k { font-weight: 400; font-size: 10px; color: var(--muted); }
+  .card .k.d { color: var(--dmg); }
+  #scene3d { position: relative; height: max(420px, calc(100vh - 250px)); border-radius: 6px; overflow: hidden; }
+  #scene3d canvas { display: block; }
+  #scene3d .legend { width: auto; display: flex; align-items: center; gap: 6px; }
+  .val { font-size: 10px; font-weight: 600; color: var(--ink); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, var(--panel) 80%, transparent); padding: 0 3px; border-radius: 3px; }
+  .lbl3 { font-size: 10.5px; color: var(--muted); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+  .lbl3.axis { font-weight: 600; color: var(--ink); }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+  #compareChart [data-m] { cursor: crosshair; }
+  #compareChart, #freqChart { overflow-x: auto; }
+  #compareChart svg { min-width: 600px; } #freqChart svg { min-width: 480px; }
+  th.ca { color: var(--accent); } th.cb { color: var(--cmp); }
+  :root { --cmp: #c4552a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cmp: #f08a5d; } }
+  :root[data-theme="dark"] { --cmp: #f08a5d; }
+
+  /* ---------- data upload ---------- */
+  .note { font-size: 11.5px; color: var(--ink); line-height: 1.5; }
+  .note p { margin: 0 0 8px; }
+  .note ul { margin: 0 0 8px; padding-left: 18px; }
+  .note code, pre { font: 11px/1.45 ui-monospace, Consolas, monospace; }
+  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; overflow-x: auto; margin: 0 0 8px; }
+  table.edit td { padding: 2px 4px; }
+  table.edit input { width: 76px; font: inherit; font-variant-numeric: tabular-nums; text-align: right; padding: 3px 5px;
+    border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink); }
+  table.edit input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  table.edit input.changed { border-color: var(--dmg); background: color-mix(in srgb, var(--dmg) 10%, var(--panel)); }
+  table.edit input.bad { border-color: var(--err); outline: 2px solid var(--err); outline-offset: -1px; }
+  .status { font-size: 11.5px; margin-top: 8px; min-height: 16px; }
+  .status.ok { color: var(--ok); } .status.err { color: var(--err); }
+  .errors { color: var(--err); font-size: 11.5px; margin: 6px 0; padding-left: 18px; }
+  .row-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+
+  #tip { position: fixed; z-index: 9; pointer-events: none; display: none; padding: 5px 8px; border-radius: 5px;
+    background: var(--panel); border: 1px solid var(--line); box-shadow: 0 4px 14px rgb(0 0 0 / .15);
+    font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  footer { padding: 2px 16px 16px; color: var(--muted); font-size: 11px; max-width: 1240px; margin: 0 auto; }
+  footer summary { cursor: pointer; }
+  footer ul { margin: 4px 0 2px; padding-left: 16px; }
+  @media (max-width: 700px) {
+    .tabs { margin-left: 0; order: 3; width: 100%; overflow-x: auto; }
+    .lang { margin-left: auto; }
+    .stepper select { min-width: 0; }
+    .menu .pop { left: 0; right: auto; }
+    #scene { height: 460px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1 data-i="appTitle"></h1><p data-i="appSub"></p></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="bridge" data-i="tabBridge"></button>
+    <button role="tab" data-tab="mac" data-i="tabMac"></button>
+    <button role="tab" data-tab="data" data-i="tabData"></button>
+  </nav>
+  <span class="segmented lang" id="langButtons" role="group" aria-label="Dil / Language">
+    <button data-lang="tr" lang="tr">TR</button><button data-lang="en" lang="en">EN</button></span>
+</header>
+
+<div class="toolbar">
+  <div class="field"><span class="caption" data-i="state"></span>
+    <span class="stepper"><button id="prevState" data-ia="prevState">◀</button><select id="stateSel" data-ia="state"></select><button id="nextState" data-ia="nextState">▶</button></span></div>
+  <div class="field" data-for="bridge"><span class="caption">Test</span><span class="segmented" id="testButtons"></span></div>
+  <div class="field" data-for="bridge"><span class="caption" data-i="mode"></span><span class="segmented" id="modeButtons"></span></div>
+  <div class="field" data-for="mac data"><span class="caption" data-i="direction"></span>
+    <span class="segmented" id="dirButtons"><button data-d="y" data-i="dirY"></button><button data-d="z" data-i="dirZ"></button></span></div>
+  <div class="field" data-for="mac"><span class="caption" data-i="view"></span>
+    <span class="segmented" id="macViewButtons"><button data-v="table" data-i="viewTable"></button><button data-v="compare" data-i="viewCompare"></button><button data-v="3d" data-i="view3d"></button></span></div>
+  <div class="field" data-for="mac"><span class="caption" data-i="values"></span>
+    <span class="segmented" id="valueMode"><button data-full="0" data-i="rounded"></button><button data-full="1" data-i="fullValue"></button></span></div>
+</div>
+
+<main>
+  <!-- ===================== 3D bridge ===================== -->
+  <div id="view-bridge" role="tabpanel">
+    <section class="viewer">
+      <div class="viewer-head">
+        <div class="title"><h2 id="bridgeTitle"></h2><div class="freq" id="bridgeFreq"></div></div>
+        <div class="field"><span class="caption" data-i="scale"></span>
+          <input type="range" id="scale" min="0" max="3" step="0.1" value="1.2" data-ia="scale"><output id="scaleOut"></output>
+          <span class="info" tabindex="0">i<span class="tooltip" data-ih="scaleTip"></span></span></div>
+        <button id="animate" aria-pressed="false" data-i="animation"></button>
+        <details class="menu" id="layersMenu"><summary data-i="layers"></summary>
+          <div class="pop">
+            <label class="check"><input type="checkbox" id="restToggle" checked> <span data-i="restPos"></span></label>
+            <label class="check"><input type="checkbox" id="namesToggle"> <span data-i="sensorNames"></span></label>
+            <label class="check"><input type="checkbox" id="arrowsToggle"> <span data-i="arrows"></span></label>
+            <label class="check"><input type="checkbox" id="dimsToggle" checked> <span data-i="dims"></span></label>
+            <label class="check"><input type="checkbox" id="fullToggle"> <span data-i="showFull"></span></label>
+          </div>
+        </details>
+      </div>
+      <div id="scene">
+        <div class="legend">
+          <div class="colorbar zbar"></div>
+          <div class="colorbar-text"><span>z −</span><span>0</span><span>z +</span></div>
+          <div style="margin-top:4px"><span class="dash"></span><span data-i="legRest"></span></div>
+          <div><span class="arrow-line" style="border-color:#2e9b5a"></span><span data-i="legY"></span></div>
+          <div><span class="arrow-line" style="border-color:#2f6fd8"></span><span data-i="legZ"></span></div>
+        </div>
+        <div class="msg" id="msgBridge" data-i="loading3d"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== MAC tables ===================== -->
+  <div id="view-mac" role="tabpanel" hidden>
+    <div id="macTable">
+      <section>
+        <h2 id="macTitle"></h2>
+        <div class="sub" id="macSub"></div>
+        <div class="scroll"><table id="table"></table></div>
+        <div class="legend-row">
+          <span data-ih="statsLegend"></span>
+          <span class="info" tabindex="0">i<span class="tooltip" data-ih="statsTip"></span></span>
+        </div>
+      </section>
+      <div class="two">
+        <section>
+          <h3 data-i="freqChartTitle"></h3>
+          <div class="sub" data-i="freqChartSub"></div>
+          <div id="freqChart"></div>
+        </section>
+        <section>
+          <h3 data-i="macTitle"></h3>
+          <div class="sub" data-i="macSubShort"></div>
+          <div id="matrix"></div>
+          <div class="legend-row"><span>0</span><span class="colorbar macbar"></span><span>1</span><span>MAC</span></div>
+        </section>
+      </div>
+      <section style="margin-top:14px">
+        <h3 id="overviewTitle"></h3>
+        <div class="sub" data-i="overviewSub"></div>
+        <div class="grid" id="overview"></div>
+      </section>
+    </div>
+
+    <div id="macCompare" hidden>
+      <section>
+        <h2 id="compareTitle"></h2>
+        <div class="sub" data-i="compareSub"></div>
+        <div class="row-btns" style="margin:0 0 10px">
+          <span class="caption"><span class="swatch" style="background:var(--accent)"></span><span data-i="compareA"></span></span><select id="compareSelA"></select>
+          <button id="compareSwap" data-i="swap" title="⇄">⇄</button>
+          <span class="caption"><span class="swatch" style="background:var(--cmp)"></span><span data-i="compareWith"></span></span><select id="compareSel"></select>
+        </div>
+        <div id="compareChart"></div>
+        <div class="legend-row" id="compareLegend"></div>
+      </section>
+      <section>
+        <h3 data-i="compareTableTitle"></h3>
+        <div class="sub" data-i="compareNote"></div>
+        <div class="scroll"><table id="compareTable"></table></div>
+      </section>
+    </div>
+
+    <section id="mac3d" hidden>
+      <h2 id="mac3dTitle"></h2>
+      <div class="sub" data-i="mac3dSub"></div>
+      <div class="row-btns" style="margin:0 0 8px">
+        <label class="check"><input type="checkbox" id="values3d"> <span data-i="showValues"></span></label>
+        <button id="reset3d" data-i="resetView"></button>
+      </div>
+      <div id="scene3d">
+        <div class="legend"><span>0</span><span class="colorbar heat"></span><span>1</span><span>MAC</span></div>
+        <div class="msg" id="msg3d" data-i="loading3d"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== data upload ===================== -->
+  <div id="view-data" role="tabpanel" hidden>
+    <div class="two">
+      <section>
+        <h2 id="editTitle"></h2>
+        <div class="sub" data-ih="editSub"></div>
+        <div class="scroll"><table class="edit" id="editTable"></table></div>
+        <div class="status" id="editStatus"></div>
+        <div class="row-btns">
+          <button id="revertOne" data-i="revertOne"></button>
+          <button id="revertAll" data-i="revertAll"></button>
+          <button id="downloadCsv" data-i="downloadCsv"></button>
+        </div>
+        <div class="sub" style="margin:10px 0 0" data-i="editNote"></div>
+      </section>
+
+      <section>
+        <h2 data-i="uploadTitle"></h2>
+        <div class="row-btns" style="margin:4px 0 8px"><input type="file" id="fileInput" accept=".csv,.txt,.xlsx,.xls"></div>
+        <div class="row-btns" id="sheetRow" style="margin:0 0 8px" hidden><span class="caption" data-i="sheet"></span><select id="sheetSelect"></select></div>
+        <div class="row-btns" style="margin:0 0 8px">
+          <span class="caption" data-i="target"></span><select id="targetState"></select>
+          <select id="targetDir"><option value="y" data-i="dirY"></option><option value="z" data-i="dirZ"></option></select>
+          <button id="applyFile" disabled data-i="apply"></button>
+        </div>
+        <ul class="errors" id="fileErrors" hidden></ul>
+        <div class="status" id="fileStatus"></div>
+        <div class="scroll" id="filePreview"></div>
+
+        <details style="margin-top:10px" open><summary style="cursor:pointer;font-weight:600" data-i="formatTitle"></summary>
+          <div class="note" style="margin-top:8px">
+            <div data-ih="formatBody"></div>
+<pre>Mod,Test_1,Test_2,Test_3,MAC_1_2,MAC_1_3,MAC_2_3
+Mod 1,8.094,9.406,5.969,0.989,0.955,0.905
+Mod 2,12.69,12.47,12.81,1.000,1.000,1.000
+…</pre>
+            <p><span data-i="templateText"></span> <button id="downloadTemplate" data-i="templateBtn"></button></p>
+          </div>
+        </details>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer><details><summary data-i="notesTitle"></summary>
+  <ul id="notes"></ul>
+</details></footer>
+
+<div id="tip"></div>
+<script>window.DATA = /*__DATA__*/null;</script>
+<script>
+// ---------- texts (Turkish / English) ----------
+const I18N = {
+  tr: {
+    appTitle: "Rt345 Köprüsü — Modal Analiz", appSub: "Mod şekilleri, MAC tabloları ve frekans istatistikleri · ENG401",
+    tabBridge: "3B Köprü", tabMac: "MAC tabloları", tabData: "Veri yükle",
+    state: "Durum", prevState: "Önceki durum", nextState: "Sonraki durum", mode: "Mod", modeWord: "Mod", direction: "Yön",
+    dirY: "y (enine)", dirZ: "z (düşey)", view: "Görünüm", viewTable: "Tablo ve grafikler", view3d: "3B MAC grafiği", viewCompare: "Karşılaştırma",
+    compareTitle: (a, b, d) => `${a} ile ${b} · ${d}`,
+    compareSub: "İki durumun mod frekansları aynı Hz ekseninde: noktalar testler, şerit ortalama ± std, dikey çizgi ortalama. Bir modun üzerine gelince ortalama ± std aralığı iki durum boyunca gösterilir; diğer durumda hangi modların aynı aralığa düştüğünü görmeye yardım eder, eşleştirme yapmaz.",
+    compareA: "1. durum", compareWith: "2. durum", swap: "⇄ Yer değiştir", compareTableTitle: "Frekans istatistikleri yan yana",
+    compareNote: "Aynı satırdaki modlar aynı fiziksel mod olmayabilir: mod numaraları her durumun kendi içinde eşleştirilmiştir. Hangi modun hangisine karşılık geldiği, durumlar arası MAC ile belirlenmelidir.",
+    rangeTip: (n, m, a, s) => `${n} · ${m}: ${a} ± ${s} Hz aralığı`,
+    values: "Değerler", rounded: "Yuvarlanmış", fullValue: "Tam değer",
+    groupUndamaged: "Hasarsız", groupDamaged: "Hasarlı", damage: "Hasar",
+    scale: "Ölçek", animation: "Animasyon", layers: "Katmanlar", restPos: "Durağan konum", sensorNames: "Sensör adları",
+    arrows: "y / z okları ve değerleri", dims: "Ölçüler ve eksenler", showFull: "Tam değerleri göster",
+    legRest: "durağan konum", legY: "y oku (enine)", legZ: "z oku (düşey)",
+    loading3d: "3B görünüm yükleniyor… (three.js kütüphanesi internetten yüklenir)",
+    failed3d: "3B görünüm yüklenemedi: three.js kütüphanesi için internet bağlantısı gerekir. MAC tabloları bağlantısız çalışır.",
+    scaleTip: "Mod şekli değerleri ±1 içinde <b>görelidir</b>: en çok hareket eden nokta 1, diğerleri ona oranlıdır. Gerçek yer değiştirme (mm) mod şeklinde yoktur.<br><br>Ölçek, <b>1 değerinin ekranda kaç metre çizileceğini</b> belirler. Örneğin 1.2 m'de z = −0.5 olan sensör, durağan konumunun 0.6 m altında çizilir. Görselleştirme ölçeğidir; y ve z'ye aynı ölçek uygulanır.",
+    freqLine: (y, z) => `Frekans · y: <b>${y}</b> · z: <b>${z}</b> <span style="opacity:.8">(MAC tablosundan)</span>`,
+    freqPlain: (i, y, z) => `Mod ${i}: y ${y}, z ${z}`,
+    dimX: "m (X, boyuna)", dimY: "m (Y, enine)",
+    matchedMode: "Eşleştirilen mod", freqHz: "Frekans (Hz)", freqStats: "Frekans istatistiği", mean: "Ortalama", std: "Std", cv: "CV",
+    macBetween: "Testler arası MAC", wideTip: "Testler arası yayılım büyük", modeCol: "Mod",
+    statsLegend: "<b>Ortalama</b>, <b>Std</b> ve <b>CV</b> her modun test frekanslarından hesaplanır (std: n−1, CV = std / ortalama). CV %5'in üzerindeyse turuncu gösterilir.",
+    statsTip: "Her satır aynı modun testlerde ölçülen frekanslarıdır; ortalama o modun referans frekansı, standart sapma testler arası oynamadır. Ortalama yalnızca satırdaki değerler aynı fiziksel moda aitse anlamlıdır; MAC değerleri ve CV birlikte değerlendirilmelidir. Test sayısı az olduğu için (3, Hasar 6'da 4) standart sapma kaba bir tahmindir. Hiçbir değer ayıklanmaz.",
+    freqChartTitle: "Frekansların testlere göre dağılımı", freqChartSub: "Noktalar testlerin frekansları, şerit ortalama ± std, dikey çizgi ortalama.",
+    macTitle: "Testler arası MAC", macSubShort: "Satırlar modlar, sütunlar test çiftleri.", testPair: "test çifti",
+    overview: d => `Tüm durumlar · ${d}`, overviewSub: "Her durumun testleri arasındaki MAC değerleri, aynı renk ölçeğiyle. Seçmek için tıklayın.",
+    tests: n => `${n} test`, undamagedState: "Hasarsız durum", damagedState: "Hasarlı durum", source: "kaynak", freqSources: "frekanslar",
+    meanTip: (m, a, s, c) => `${m} · ortalama ${a} Hz · std ${s} Hz · CV ${c} %`,
+    mac3dSub: "Çubuk yüksekliği ve rengi MAC değerini gösterir (0–1; mavi düşük, kırmızı yüksek). Döndürmek için sürükleyin, yakınlaştırmak için kaydırın; değer için bir çubuğun üzerine gelin.",
+    showValues: "Değerleri göster", resetView: "Görünümü sıfırla",
+    editedManual: "elle düzenlendi", editedFile: "dosyadan yüklendi", changedMark: "değiştirildi",
+    editTitle: (s, d) => `Elle düzenle · ${s} · ${d}`,
+    editSub: "Düzenlenecek MAC tablosunu araç çubuğundaki <b>Durum</b> ve <b>Yön</b> ile seçin. Bir hücreyi değiştirip Enter'a basın ya da başka hücreye geçin; değer geçerliyse tablolara, istatistiklere ve grafiklere hemen yansır. Orijinalden farklı hücreler turuncu çerçevelidir.",
+    revertOne: "Bu tabloyu orijinale döndür", revertAll: "Tüm değişiklikleri sıfırla", downloadCsv: "Bu tabloyu CSV olarak indir",
+    editNote: "Değişiklikler yalnızca bu tarayıcıda saklanır; paylaşmak için tabloyu CSV olarak indirin. Orijinal xlsx dosyaları değişmez. Mod şekilleri (3B Köprü) bu sekmeden değiştirilemez.",
+    freqOf: t => `${t} frekansı`, freqWord: "frekans",
+    needNumber: "sayı girin.", macRange: "MAC 0 ile 1 arasında olmalıdır.", freqPos: "frekans sıfırdan büyük olmalıdır.", notSaved: "Değer kaydedilmedi.",
+    saved: (w, v) => `${w} = ${v} olarak kaydedildi.`, noStore: " (Tarayıcı depolaması kullanılamıyor; değişiklik sayfa yenilenince kaybolur.)",
+    revertedOne: (s, d) => `${s} · ${d} verilen orijinal değerlere döndürüldü.`, revertedAll: "Tüm tablolar verilen orijinal değerlere döndürüldü.",
+    confirmAll: "Tüm MAC tablolarındaki değişiklikler silinecek ve verilen orijinal değerlere dönülecek. Devam edilsin mi?",
+    uploadTitle: "Dosyadan yükle", sheet: "Sayfa", target: "Hedef tablo", apply: "Tabloya uygula",
+    errNoHeader: "Başlık satırı bulunamadı: ilk hücresi 'Mod' veya 'Eslestirilen_Mod' olan bir satır olmalı.",
+    errTwoTests: "En az iki frekans sütunu (Test_1, Test_2, …) olmalı.", errOneMac: "En az bir MAC sütunu (MAC_1_2 gibi) olmalı.",
+    errDupTest: "Aynı test numarası birden fazla sütunda var.", errPairTests: c => `${c}: test numaraları frekans sütunlarıyla uyuşmuyor.`,
+    errDupPair: (a, b) => `MAC ${a}–${b} sütunu birden fazla.`, errNoRows: "Başlık satırının altında 'Mod 1', 'Mod 2' … ile başlayan satır bulunamadı.",
+    errEmpty: (m, c) => `${m}, ${c}: hücre boş.`, errNaN: (m, c, v) => `${m}, ${c}: '${v}' sayı değil.`,
+    errFreq: (m, c) => `${m}, ${c}: frekans sıfırdan büyük olmalı.`, errMac: (m, c, v) => `${m}, ${c}: MAC ${v} 0–1 aralığının dışında.`,
+    moreErrors: n => `… ve ${n} hata daha`, readFailed: "Dosya okunamadı; hataları düzeltip yeniden yükleyin.",
+    readOk: (m, t, p) => `${m} mod, ${t} test, ${p} MAC sütunu okundu. Önizlemeyi kontrol edip "Tabloya uygula"ya basın.`,
+    shapeNote: (tm, tt, fm, ft) => ` Not: hedef tablo ${tm} mod × ${tt} test, dosya ${fm} mod × ${ft} test; tablo dosyadaki hâliyle değişir.`,
+    readingXlsx: "Excel dosyası okunuyor…", sheetjsFail: "Excel okuyucu yüklenemedi (internet bağlantısı gerekir). Dosyayı Excel'de CSV olarak kaydedip yükleyebilirsiniz.",
+    applied: (f, s, d) => `${f} → ${s} · ${d} tablosuna uygulandı.`,
+    formatTitle: "Dosya biçimi",
+    formatBody: `<p><b>.xlsx</b> (Excel) veya <b>.csv</b> dosyası yüklenebilir. İnşaat ekibinin gönderdiği MAC xlsx dosyaları bu biçimdedir ve doğrudan yüklenebilir; birden çok sayfalı dosyada (ör. <code>baseline_macdegerleri_z.xlsx</code>) sayfa seçilir. Hedef tablo dosya adından tahmin edilir, değiştirilebilir.</p>
+      <ul>
+        <li><b>Başlık satırı:</b> ilk hücresi <code>Mod</code> veya <code>Eslestirilen_Mod</code> olan satır. Bu satırdan önceki satırlar (başlık, kaynak dosya bilgisi) yok sayılır.</li>
+        <li><b>Frekans sütunları:</b> <code>Test_1</code>, <code>Test_2</code>, … (Hz, sıfırdan büyük). En az iki test olmalıdır.</li>
+        <li><b>MAC sütunları:</b> <code>MAC_i_j</code> = Test i ile Test j arasındaki MAC (ör. <code>MAC_1_2</code>, <code>MAC_2_3</code>); değerler 0 ile 1 arasında olmalıdır. i ve j, dosyadaki test numaralarından biri olmalıdır.</li>
+        <li><b>Sütun sırası önemsizdir</b>; sütunlar adlarına göre okunur. Tanınmayan sütunlar yok sayılır.</li>
+        <li><b>Satırlar:</b> başlık satırının altında, ilk hücresi <code>Mod 1</code>, <code>Mod 2</code>, … olan her satır bir moddur. Hücreler boş bırakılamaz.</li>
+        <li><b>CSV:</b> ayraç virgül (<code>,</code>) veya noktalı virgül (<code>;</code>) olabilir. Ondalık ayırıcı noktadır; noktalı virgüllü dosyalarda virgül de kabul edilir (<code>8,094</code>).</li>
+      </ul><p>Örnek (3 test):</p>`,
+    templateText: "Seçili tablonun bu biçimdeki hâlini indirip şablon olarak kullanabilirsiniz:", templateBtn: "Şablonu indir (CSV)",
+    notesTitle: "Veri ve notlar", noteWord: "Not",
+    notes: [
+      "<b>Kaynak:</b> İnşaat Mühendisliği ekibinin, tasnif edilen Rt345 verisinin modal analizinden hazırladığı dosyalar. Mod şekilleri: Baseline 1–2 için <i>Hasarsız Modlar_son</i>, Hasar 1–6 için <i>Hasarlı Modes Reel sayı</i> (her test ve yön için 30 sensör × 8 mod). MAC tabloları: <i>baseline_macdegerleri_y/z.xlsx</i> ve <i>Damage1–6_Capraz_MAC_Y/Z.xlsx</i>. Bu değerler verildiği gibi gösterilir.",
+      "<b>Sensör konumları</b> ve tüm uzunluklar, <b>Rt345Bridge.h5</b> dosyasındaki A01–A30 'position' özniteliklerinden alınmıştır; mod şekli dosyalarında konum yoktur. Yalnızca sensörlerin kapladığı alan çizilir; mesnetler, açıklık ve kesitler gösterilmez.",
+      "Mod şekli dosyalarında i. satır A<i>i</i> sensörü olarak okunur. y ve z dosyalarında aynı numaralı mod aynı mod kabul edilir. Mod şeklinin işareti (+/−) keyfidir; değerler ±1'e ölçeklidir, gerçek genlik ve y/z oranı yoktur.",
+      "3B Köprü sekmesindeki <b>frekanslar</b>, MAC tablosunda seçili durum ve testin aynı numaralı mod satırından alınır (mod şekli dosyalarındaki sütun sırası ile MAC tablosundaki mod sırası aynı kabul edilmiştir).",
+      "MAC(φ<sub>i</sub>, φ<sub>j</sub>) = |φ<sub>i</sub><sup>H</sup>φ<sub>j</sub>|² / ((φ<sub>i</sub><sup>H</sup>φ<sub>i</sub>)(φ<sub>j</sub><sup>H</sup>φ<sub>j</sub>)): 1 iki mod şeklinin biçim olarak aynı, 0 ilgisiz olduğunu gösterir. Her MAC değeri <b>aynı</b> durumun iki testindeki aynı eşleştirilmiş modu karşılaştırır (ör. MAC 1–2 = Test 1 ile Test 2); hasarsız referansla karşılaştırma bu tablolarda yoktur.",
+      "Mod numaraları her durumun kendi içinde eşleştirilmiştir; aynı numaranın farklı durumlarda aynı fiziksel modu gösterip göstermediği belirtilmemiştir. Bu yüzden farklı durumların aynı numaralı modları doğrudan karşılaştırılmamalıdır.",
+      "<b>Ortalama, standart sapma ve CV</b> bu sayfada, her modun kendi test frekanslarından hesaplanır (örnek standart sapma, n−1). Farklı modlar, yönler ve durumlar birlikte hesaplanmaz; hiçbir değer ayıklanmaz. CV %5 eşiği yalnızca görsel bir işarettir.",
+      "MAC sütunlarının sırası her dosyada aynı değildir; sütunlar adlarına göre okunup 1–2, 1–3, (1–4,) 2–3, (2–4, 3–4) sırasıyla gösterilir. Hasar 6'da dört test olduğu için 1–4, 2–4 ve 3–4 çiftleri de vardır.",
+      "<b>Karşılaştırma</b> görünümü iki durumun verilen frekanslarını ve bunlardan hesaplanan ortalama ± std değerlerini yan yana gösterir; modları eşleştirmez ve durumlar arası MAC hesaplamaz.",
+      "Veri yükle sekmesinde değiştirilen MAC tabloları durum listesinde \"•\" ile ve tablo başlığında belirtilir; bu değişiklikler yalnızca bu tarayıcıda saklanır.",
+      "3B görünümler three.js (r160), xlsx okuma SheetJS kütüphanesini internetten yükler. Tablolar ve CSV yükleme bağlantısız çalışır.",
+    ],
+  },
+  en: {
+    appTitle: "Rt345 Bridge — Modal Analysis", appSub: "Mode shapes, MAC tables and frequency statistics · ENG401",
+    tabBridge: "3D Bridge", tabMac: "MAC tables", tabData: "Load data",
+    state: "State", prevState: "Previous state", nextState: "Next state", mode: "Mode", modeWord: "Mode", direction: "Direction",
+    dirY: "y (lateral)", dirZ: "z (vertical)", view: "View", viewTable: "Tables and graphs", view3d: "3D MAC graph", viewCompare: "Comparison",
+    compareTitle: (a, b, d) => `${a} vs ${b} · ${d}`,
+    compareSub: "Mode frequencies of two states on the same Hz axis: dots are the tests, the band is mean ± std, the vertical line is the mean. Hover over a mode to extend its mean ± std range across both states; this helps to see which modes of the other state fall in the same range, it does not match modes.",
+    compareA: "State 1", compareWith: "State 2", swap: "⇄ Swap", compareTableTitle: "Frequency statistics side by side",
+    compareNote: "Modes in the same row may not be the same physical mode: mode numbers are matched within each state. Which mode corresponds to which must be decided with MAC between the states.",
+    rangeTip: (n, m, a, s) => `${n} · ${m}: range ${a} ± ${s} Hz`,
+    values: "Values", rounded: "Rounded", fullValue: "Full value",
+    groupUndamaged: "Undamaged", groupDamaged: "Damaged", damage: "Damage",
+    scale: "Scaling", animation: "Animation", layers: "Layers", restPos: "Rest position", sensorNames: "Sensor names",
+    arrows: "y / z arrows and values", dims: "Dimensions and axes", showFull: "Show full values",
+    legRest: "rest position", legY: "y arrow (lateral)", legZ: "z arrow (vertical)",
+    loading3d: "Loading the 3D view… (the three.js library is loaded from the internet)",
+    failed3d: "The 3D view could not be loaded: the three.js library needs an internet connection. The MAC tables work offline.",
+    scaleTip: "Mode shape values are <b>relative</b> within ±1: the point that moves most is 1, the others are proportional to it. The actual displacement (mm) is not part of a mode shape.<br><br>Scaling sets <b>how many metres a value of 1 is drawn on screen</b>. For example, at 1.2 m a sensor with z = −0.5 is drawn 0.6 m below its rest position. It is a visualization scale; the same scale is applied to y and z.",
+    freqLine: (y, z) => `Frequency · y: <b>${y}</b> · z: <b>${z}</b> <span style="opacity:.8">(from the MAC table)</span>`,
+    freqPlain: (i, y, z) => `Mode ${i}: y ${y}, z ${z}`,
+    dimX: "m (X, longitudinal)", dimY: "m (Y, lateral)",
+    matchedMode: "Matched mode", freqHz: "Frequency (Hz)", freqStats: "Frequency statistics", mean: "Mean", std: "Std", cv: "CV",
+    macBetween: "MAC between tests", wideTip: "Large scatter between tests", modeCol: "Mode",
+    statsLegend: "<b>Mean</b>, <b>Std</b> and <b>CV</b> are computed from the test frequencies of each mode (std: n−1, CV = std / mean). CV above 5 % is shown in orange.",
+    statsTip: "Each row holds the frequencies of the same mode measured in the tests; the mean is the reference frequency of that mode and the standard deviation is the scatter between tests. The mean is meaningful only if the values in a row belong to the same physical mode; read it together with the MAC values and the CV. With few tests (3, or 4 in Damage 6) the standard deviation is a rough estimate. No value is excluded.",
+    freqChartTitle: "Test frequencies of each mode", freqChartSub: "Dots are the test frequencies, the band is mean ± std, the vertical line is the mean.",
+    macTitle: "MAC between tests", macSubShort: "Rows are modes, columns are test pairs.", testPair: "test pair",
+    overview: d => `All states · ${d}`, overviewSub: "MAC values between the tests of each state, same colour scale. Click to select.",
+    tests: n => `${n} tests`, undamagedState: "Undamaged state", damagedState: "Damaged state", source: "source", freqSources: "frequencies",
+    meanTip: (m, a, s, c) => `${m} · mean ${a} Hz · std ${s} Hz · CV ${c} %`,
+    mac3dSub: "Bar height and colour show the MAC value (0–1; blue low, red high). Drag to rotate, scroll to zoom; hover over a bar for its value.",
+    showValues: "Show values", resetView: "Reset view",
+    editedManual: "edited by hand", editedFile: "loaded from a file", changedMark: "changed",
+    editTitle: (s, d) => `Edit by hand · ${s} · ${d}`,
+    editSub: "Select the MAC table with <b>State</b> and <b>Direction</b> in the toolbar. Change a cell and press Enter or move to another cell; a valid value is applied at once to the tables, statistics and graphs. Cells that differ from the original have an orange border.",
+    revertOne: "Revert this table", revertAll: "Reset all changes", downloadCsv: "Download this table as CSV",
+    editNote: "Changes are kept only in this browser; download the table as CSV to share it. The original xlsx files are not changed. Mode shapes (3D Bridge) cannot be changed in this tab.",
+    freqOf: t => `${t} frequency`, freqWord: "frequency",
+    needNumber: "enter a number.", macRange: "MAC must be between 0 and 1.", freqPos: "frequency must be greater than zero.", notSaved: "The value was not saved.",
+    saved: (w, v) => `${w} = ${v} saved.`, noStore: " (Browser storage is not available; the change is lost when the page is reloaded.)",
+    revertedOne: (s, d) => `${s} · ${d} reverted to the provided values.`, revertedAll: "All tables reverted to the provided values.",
+    confirmAll: "All changes to the MAC tables will be deleted and the provided values restored. Continue?",
+    uploadTitle: "Load from a file", sheet: "Sheet", target: "Target table", apply: "Apply to table",
+    errNoHeader: "Header row not found: there must be a row whose first cell is 'Mod' or 'Eslestirilen_Mod'.",
+    errTwoTests: "There must be at least two frequency columns (Test_1, Test_2, …).", errOneMac: "There must be at least one MAC column (such as MAC_1_2).",
+    errDupTest: "The same test number appears in more than one column.", errPairTests: c => `${c}: the test numbers do not match the frequency columns.`,
+    errDupPair: (a, b) => `MAC ${a}–${b} column appears more than once.`, errNoRows: "No row starting with 'Mod 1', 'Mod 2' … found below the header row.",
+    errEmpty: (m, c) => `${m}, ${c}: cell is empty.`, errNaN: (m, c, v) => `${m}, ${c}: '${v}' is not a number.`,
+    errFreq: (m, c) => `${m}, ${c}: frequency must be greater than zero.`, errMac: (m, c, v) => `${m}, ${c}: MAC ${v} is outside 0–1.`,
+    moreErrors: n => `… and ${n} more errors`, readFailed: "The file could not be read; fix the errors and load it again.",
+    readOk: (m, t, p) => `${m} modes, ${t} tests, ${p} MAC columns read. Check the preview and press "Apply to table".`,
+    shapeNote: (tm, tt, fm, ft) => ` Note: the target table has ${tm} modes × ${tt} tests, the file ${fm} modes × ${ft} tests; the table takes the file's layout.`,
+    readingXlsx: "Reading the Excel file…", sheetjsFail: "The Excel reader could not be loaded (internet connection needed). You can save the file as CSV in Excel and load that.",
+    applied: (f, s, d) => `${f} → applied to ${s} · ${d}.`,
+    formatTitle: "File format",
+    formatBody: `<p>An <b>.xlsx</b> (Excel) or <b>.csv</b> file can be loaded. The MAC xlsx files sent by the Civil Engineering team have this format and can be loaded directly; in a file with several sheets (e.g. <code>baseline_macdegerleri_z.xlsx</code>) a sheet is selected. The target table is guessed from the file name and can be changed.</p>
+      <ul>
+        <li><b>Header row:</b> the row whose first cell is <code>Mod</code> or <code>Eslestirilen_Mod</code>. Rows above it (title, source file information) are ignored.</li>
+        <li><b>Frequency columns:</b> <code>Test_1</code>, <code>Test_2</code>, … (Hz, greater than zero). At least two tests are needed.</li>
+        <li><b>MAC columns:</b> <code>MAC_i_j</code> = MAC between Test i and Test j (e.g. <code>MAC_1_2</code>, <code>MAC_2_3</code>); values must be between 0 and 1. i and j must be test numbers of the file.</li>
+        <li><b>Column order does not matter</b>; columns are read by name. Unknown columns are ignored.</li>
+        <li><b>Rows:</b> below the header row, every row whose first cell is <code>Mod 1</code>, <code>Mod 2</code>, … is a mode. Cells cannot be empty.</li>
+        <li><b>CSV:</b> the separator can be a comma (<code>,</code>) or a semicolon (<code>;</code>). The decimal separator is a point; in semicolon-separated files a comma is also accepted (<code>8,094</code>).</li>
+      </ul><p>Example (3 tests):</p>`,
+    templateText: "You can download the selected table in this format and use it as a template:", templateBtn: "Download template (CSV)",
+    notesTitle: "Data and notes", noteWord: "Note",
+    notes: [
+      "<b>Source:</b> files prepared by the Civil Engineering team from the modal analysis of the classified Rt345 data. Mode shapes: <i>Hasarsız Modlar_son</i> for Baseline 1–2 and <i>Hasarlı Modes Reel sayı</i> for Damage 1–6 (30 sensors × 8 modes for every test and direction). MAC tables: <i>baseline_macdegerleri_y/z.xlsx</i> and <i>Damage1–6_Capraz_MAC_Y/Z.xlsx</i>. These values are shown as given.",
+      "<b>Sensor positions</b> and all lengths are taken from the 'position' attributes of A01–A30 in <b>Rt345Bridge.h5</b>; the mode shape files contain no positions. Only the area covered by the sensors is drawn; supports, span and cross-sections are not shown.",
+      "Row i of a mode shape file is read as sensor A<i>i</i>. Modes with the same number in the y and z files are taken as the same mode. The sign (+/−) of a mode shape is arbitrary; the values are scaled to ±1, the actual amplitude and the y/z ratio are not included.",
+      "The <b>frequencies</b> in the 3D Bridge tab are taken from the mode row with the same number for the selected state and test in the MAC table (the column order of the mode shape files is assumed to be the mode order of the MAC table).",
+      "MAC(φ<sub>i</sub>, φ<sub>j</sub>) = |φ<sub>i</sub><sup>H</sup>φ<sub>j</sub>|² / ((φ<sub>i</sub><sup>H</sup>φ<sub>i</sub>)(φ<sub>j</sub><sup>H</sup>φ<sub>j</sub>)): 1 means two mode shapes are identical in shape, 0 that they are unrelated. Each MAC value compares the same matched mode between two tests of the <b>same</b> state (e.g. MAC 1–2 = Test 1 vs Test 2); comparison with an undamaged reference is not part of these tables.",
+      "Mode numbers are matched within each state; whether the same number denotes the same physical mode in different states is not stated. Modes with the same number in different states should therefore not be compared directly.",
+      "The <b>mean, standard deviation and CV</b> are computed in this page from the test frequencies of each mode (sample standard deviation, n−1). Different modes, directions and states are not combined; no value is excluded. The 5 % CV threshold is only a visual cue.",
+      "The MAC columns are not in the same order in every file; they are read by name and shown in the order 1–2, 1–3, (1–4,) 2–3, (2–4, 3–4). Damage 6 has four tests, hence the pairs 1–4, 2–4 and 3–4.",
+      "The <b>Comparison</b> view shows the given frequencies of two states and the mean ± std computed from them side by side; it does not match modes and does not compute MAC between states.",
+      "MAC tables changed in the Load data tab are marked with \"•\" in the state list and in the table title; the changes are kept only in this browser.",
+      "The 3D views load three.js (r160) and xlsx reading loads SheetJS from the internet. The tables and CSV upload work offline.",
+    ],
+  },
+};
+
+const D = window.DATA, B = D.bridge;
+const ORIG = JSON.parse(JSON.stringify(D.states));   // MAC tables as provided: used to revert and to mark changed cells
+const state = { lang: "tr", tab: "bridge", s: 0, d: "z", full: false, macView: "table", test: 0, mode: 0, cmp: 1, version: 0 };
+const $ = id => document.getElementById(id);
+const esc = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const clone = x => JSON.parse(JSON.stringify(x));
+const L = (k, ...a) => { const v = I18N[state.lang][k] ?? I18N.tr[k] ?? k; return typeof v === "function" ? v(...a) : v; };
+const fmt = v => state.full ? String(v) : v.toFixed(3);
+const dirName = d => L(d === "y" ? "dirY" : "dirZ");
+const stateName = s => s.name.replace("Damage", L("damage"));
+const modeName = m => m.replace(/^Mod\b/, L("modeWord"));
+const cur = () => D.states[state.s].dirs[state.d];
+
+// remembered UI choices (this browser only)
+const UI = "rt345-modal-ui-v1";
+try { Object.assign(state, JSON.parse(localStorage.getItem(UI) || "{}"), { version: 0 }); } catch (_) {}
+function saveUi() {
+  const { lang, tab, s, d, full, macView, test, mode, cmp } = state;
+  try { localStorage.setItem(UI, JSON.stringify({ lang, tab, s, d, full, macView, test, mode, cmp })); } catch (_) {}
+}
+
+// static texts: data-i = text, data-ih = html, data-ia = aria-label
+function applyLang() {
+  document.documentElement.lang = state.lang;
+  document.title = L("appTitle").replace("—", "·");
+  document.querySelectorAll("[data-i]").forEach(el => el.textContent = L(el.dataset.i));
+  document.querySelectorAll("[data-ih]").forEach(el => el.innerHTML = L(el.dataset.ih));
+  document.querySelectorAll("[data-ia]").forEach(el => el.setAttribute("aria-label", L(el.dataset.ia)));
+  $("stateSel").querySelectorAll("optgroup").forEach(g => g.label = L(g.dataset.k));
+  ["targetState", "compareSelA", "compareSel"].forEach(id => $(id).querySelectorAll("option").forEach(o => o.text = stateName(D.states[+o.value])));
+  $("notes").innerHTML = L("notes").map(n => `<li>${n}</li>`).join("") +
+    D.notes.map(n => `<li>${L("noteWord")}: ${esc(n[state.lang] || n.tr)}</li>`).join("");
+  if (window.bridgeLang) window.bridgeLang();
+}
+
+// ---------- colours ----------
+let C0, C1;
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const hex = v => { v = v.trim().replace("#", ""); return [0, 2, 4].map(i => parseInt(v.slice(i, i + 2), 16)); };
+  C0 = hex(cs.getPropertyValue("--mac0")); C1 = hex(cs.getPropertyValue("--mac1"));
+}
+function macColor(v) {
+  const c = C0.map((a, i) => Math.round(a + (C1[i] - a) * v)), lum = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  return { bg: `rgb(${c})`, fg: lum > 0.55 ? "#1d1f22" : "#ffffff" };
+}
+// heat ("temperature") scale of the 3D MAC graph: blue (0) - cyan - green - yellow - red (1)
+const HEAT = [[0, [44, 62, 158]], [0.25, [47, 164, 217]], [0.5, [59, 184, 115]], [0.75, [242, 194, 48]], [1, [215, 48, 31]]];
+function heatRgb(v) {
+  v = Math.min(1, Math.max(0, v));
+  for (let k = 1; k < HEAT.length; k++) if (v <= HEAT[k][0]) {
+    const [a, ca] = HEAT[k - 1], [b, cb] = HEAT[k], f = (v - a) / (b - a);
+    return ca.map((x, i) => Math.round(x + (cb[i] - x) * f));
+  }
+  return HEAT[HEAT.length - 1][1];
+}
+
+// ---------- statistics of one mode (row of test frequencies) ----------
+const CV_MARK = 5;   // % ; visual cue only
+function stats(row) {
+  const n = row.length, m = row.reduce((a, b) => a + b, 0) / n;
+  const sd = n > 1 ? Math.sqrt(row.reduce((a, b) => a + (b - m) ** 2, 0) / (n - 1)) : 0;
+  return { m, sd, cv: sd / m * 100 };
+}
+
+// ---------- toolbar ----------
+function buildToolbar() {
+  const sel = $("stateSel");
+  sel.append(...[["groupUndamaged", "undamaged"], ["groupDamaged", "damaged"]].map(([k, kind]) => {
+    const g = document.createElement("optgroup"); g.dataset.k = k;
+    D.states.forEach((s, i) => { if (s.kind === kind) g.append(new Option(s.name, i)); });
+    return g;
+  }));
+  sel.onchange = () => setState(+sel.value);
+  $("prevState").onclick = () => setState((state.s + D.states.length - 1) % D.states.length);
+  $("nextState").onclick = () => setState((state.s + 1) % D.states.length);
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
+  $("langButtons").querySelectorAll("button").forEach(b => b.onclick = () => { state.lang = b.dataset.lang; applyLang(); render(); });
+  $("dirButtons").querySelectorAll("button").forEach(b => b.onclick = () => { state.d = b.dataset.d; render(); });
+  $("macViewButtons").querySelectorAll("button").forEach(b => b.onclick = () => { state.macView = b.dataset.v; render(); });
+  $("valueMode").querySelectorAll("button").forEach(b => b.onclick = () => { state.full = b.dataset.full === "1"; render(); });
+  $("fullToggle").onchange = e => { state.full = e.target.checked; render(); };
+  $("modeButtons").append(...Array.from({ length: 8 }, (_, i) => {
+    const b = document.createElement("button"); b.textContent = i + 1; b.dataset.n = i;
+    b.onclick = () => { state.mode = i; render(); }; return b;
+  }));
+  document.addEventListener("keydown", e => {   // ← → change the mode in the 3D bridge
+    if (state.tab !== "bridge" || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === "ArrowRight") { state.mode = (state.mode + 1) % 8; render(); }
+    if (e.key === "ArrowLeft") { state.mode = (state.mode + 7) % 8; render(); }
+  });
+}
+function setState(i) { state.s = i; state.test = Math.min(state.test, B.states[i].length - 1); render(); }
+const press = (box, f) => $(box).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", f(b)));
+
+function renderToolbar() {
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === state.tab));
+  document.querySelectorAll("[data-for]").forEach(el => el.hidden = !el.dataset.for.split(" ").includes(state.tab));
+  ["bridge", "mac", "data"].forEach(t => $("view-" + t).hidden = t !== state.tab);
+  const sel = $("stateSel");
+  [...sel.options].forEach(o => { const s = D.states[+o.value]; o.text = stateName(s) + (s.dirs.y.origin || s.dirs.z.origin ? " •" : ""); });
+  sel.value = state.s;
+  const tests = B.states[state.s];
+  $("testButtons").innerHTML = tests.map((t, i) => `<button data-n="${i}" title="${t.name}">${i + 1}</button>`).join("");
+  $("testButtons").querySelectorAll("button").forEach(b => b.onclick = () => { state.test = +b.dataset.n; render(); });
+  press("testButtons", b => +b.dataset.n === state.test);
+  press("modeButtons", b => +b.dataset.n === state.mode);
+  $("modeButtons").querySelectorAll("button").forEach((b, i) => b.title = freqText(i, true));
+  press("langButtons", b => b.dataset.lang === state.lang);
+  press("dirButtons", b => b.dataset.d === state.d);
+  press("macViewButtons", b => b.dataset.v === state.macView);
+  press("valueMode", b => (b.dataset.full === "1") === state.full);
+  $("fullToggle").checked = state.full;
+}
+
+// frequency of the selected test for mode i, from the MAC table (same mode row, same test)
+function freqOf(d, i) {
+  const t = D.states[state.s].dirs[d], c = t.tests.indexOf(B.states[state.s][state.test].name);
+  return c >= 0 && t.freq[i] ? t.freq[i][c] : null;
+}
+function freqText(i, plain) {
+  const f = d => { const v = freqOf(d, i); return v == null ? "—" : (state.full ? v : v.toFixed(2)) + " Hz"; };
+  return plain ? L("freqPlain", i + 1, f("y"), f("z")) : L("freqLine", f("y"), f("z"));
+}
+
+// ---------- MAC tab ----------
+function table(t, withStats) {
+  const nT = t.tests.length, nP = t.pairs.length;
+  let h = `<thead><tr><th rowspan="2">${L("matchedMode")}</th><th class="grp" colspan="${nT}">${L("freqHz")}</th>` +
+    (withStats ? `<th class="grp stat gap" colspan="3">${L("freqStats")}</th>` : "") +
+    `<th class="grp gap" colspan="${nP}">${L("macBetween")}</th></tr><tr>`;
+  h += t.tests.map(x => `<th>${esc(x)}</th>`).join("") +
+    (withStats ? `<th class="stat gap">${L("mean")}</th><th class="stat">${L("std")}</th><th class="stat">${L("cv")}</th>` : "") +
+    t.pairs.map((p, j) => `<th class="${j ? "" : "gap"}">${esc(p)}</th>`).join("") + "</tr></thead><tbody>";
+  t.modes.forEach((m, r) => {
+    h += `<tr><td>${esc(modeName(m))}</td>` + t.freq[r].map(v => `<td>${fmt(v)}</td>`).join("");
+    if (withStats) {
+      const s = stats(t.freq[r]), wide = s.cv > CV_MARK ? " wide" : "";
+      h += `<td class="stat gap">${fmt(s.m)}</td><td class="stat">${fmt(s.sd)}</td>` +
+        `<td class="stat${wide}" title="${wide ? L("wideTip") : ""}">${state.full ? s.cv : s.cv.toFixed(1)} %</td>`;
+    }
+    h += t.mac[r].map((v, j) => { const c = macColor(v); return `<td class="mac${j ? "" : " gap"}" style="background:${c.bg};color:${c.fg}">${fmt(v)}</td>`; }).join("");
+    h += "</tr>";
+  });
+  return h + "</tbody>";
+}
+
+function heatmap(t, o) {
+  const cw = o.cw, ch = o.ch, left = o.labels ? 52 : 0, top = o.labels ? 30 : 0;
+  const W = left + cw * t.pairs.length, H = top + ch * t.modes.length;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${o.width ? "100%" : W}" ${o.width ? "" : `height="${H}"`} role="img" aria-label="MAC">`;
+  if (o.labels) {
+    s += `<text x="${left + cw * t.pairs.length / 2}" y="10" text-anchor="middle" font-size="10.5" fill="var(--muted)">${L("testPair")}</text>`;
+    t.pairs.forEach((p, j) => s += `<text x="${left + cw * j + cw / 2}" y="${top - 6}" text-anchor="middle" font-size="11" fill="var(--muted)">${p}</text>`);
+  }
+  t.modes.forEach((m, r) => {
+    const mn = esc(modeName(m));
+    if (o.labels) s += `<text x="${left - 8}" y="${top + ch * r + ch / 2 + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${mn}</text>`;
+    t.mac[r].forEach((v, j) => {
+      const c = macColor(v), x = left + cw * j, y = top + ch * r;
+      s += `<rect x="${x + 0.5}" y="${y + 0.5}" width="${cw - 1}" height="${ch - 1}" rx="${o.labels ? 3 : 1.5}" fill="${c.bg}" data-tip="${mn} · MAC ${t.pairs[j]} = ${v}"/>`;
+      if (o.values) s += `<text x="${x + cw / 2}" y="${y + ch / 2 + 4}" text-anchor="middle" font-size="11" fill="${c.fg}" pointer-events="none">${state.full ? v : v.toFixed(2)}</text>`;
+    });
+  });
+  return s + "</svg>";
+}
+
+// frequencies of each mode: one dot per test, band = mean ± std, tick = mean (shared Hz axis)
+function freqChart(t) {
+  const left = 56, right = 30, top = 10, rowH = 26, W = 620, H = top + rowH * t.modes.length + 30;
+  const all = t.freq.flat(), xmax = Math.ceil((Math.max(...all) + 1) / 5) * 5, xmin = Math.max(0, Math.floor((Math.min(...all) - 1) / 5) * 5);
+  const X = v => left + (v - xmin) / (xmax - xmin) * (W - left - right);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${L("freqChartTitle")}">`;
+  for (let v = xmin; v <= xmax; v += 5) {
+    s += `<line x1="${X(v)}" x2="${X(v)}" y1="${top}" y2="${H - 24}" stroke="var(--line)"/>` +
+      `<text x="${X(v)}" y="${H - 10}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${v}</text>`;
+  }
+  s += `<text x="${W - 2}" y="${H - 10}" text-anchor="end" font-size="10.5" fill="var(--muted)">Hz</text>`;
+  t.modes.forEach((m, r) => {
+    const y = top + rowH * r + rowH / 2, st = stats(t.freq[r]), col = st.cv > CV_MARK ? "var(--dmg)" : "var(--accent)", mn = esc(modeName(m));
+    s += `<text x="${left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${mn}</text>`;
+    s += `<rect x="${X(st.m - st.sd)}" y="${y - 6}" width="${Math.max(1.5, X(st.m + st.sd) - X(st.m - st.sd))}" height="12" rx="3"
+      fill="${col}" fill-opacity=".18" data-tip="${L("meanTip", mn, fmt(st.m), fmt(st.sd), st.cv.toFixed(1))}"/>`;
+    s += `<line x1="${X(st.m)}" x2="${X(st.m)}" y1="${y - 8}" y2="${y + 8}" stroke="${col}" stroke-width="2"/>`;
+    t.freq[r].forEach((v, c) => s += `<circle cx="${X(v)}" cy="${y}" r="3.6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.4"
+      data-tip="${mn} · ${t.tests[c]}: ${v} Hz"/>`);
+  });
+  return s + "</svg>";
+}
+
+function originText(t) {
+  if (t.origin === "manual") return ` · <span class="edited">${L("editedManual")}</span>`;
+  if (t.origin === "file") return ` · <span class="edited">${L("editedFile")}</span>`;
+  return "";
+}
+
+function renderMac() {
+  const S = D.states[state.s], t = cur(), head = `${stateName(S)} · ${dirName(state.d)}`;
+  $("macTable").hidden = state.macView !== "table";
+  $("macCompare").hidden = state.macView !== "compare";
+  $("mac3d").hidden = state.macView !== "3d";
+  $("mac3dTitle").textContent = head;
+  if (state.macView === "compare") return renderCompare();
+  if (state.macView !== "table") { if (window.draw3d) window.draw3d(); return; }
+  $("macTitle").textContent = head;
+  $("macSub").innerHTML = `${L(S.kind === "undamaged" ? "undamagedState" : "damagedState")}, ${L("tests", t.tests.length)} · ${L("source")}: ${esc(t.file)}` +
+    (t.sources.length ? ` (${L("freqSources")}: ${esc(t.sources.join(", "))})` : "") + originText(t);
+  $("table").innerHTML = table(t, true);
+  $("freqChart").innerHTML = freqChart(t);
+  $("matrix").innerHTML = heatmap(t, { cw: t.pairs.length > 3 ? 46 : 58, ch: 26, labels: true, values: true });
+  $("overviewTitle").textContent = L("overview", dirName(state.d));
+  $("overview").innerHTML = D.states.map((s, i) => {
+    const u = s.dirs[state.d];
+    return `<button class="card" data-n="${i}" aria-pressed="${i === state.s}">
+      <div class="t">${stateName(s)}${s.dirs.y.origin || s.dirs.z.origin ? " •" : ""}<span class="k ${s.kind === "damaged" ? "d" : ""}">${L("tests", u.tests.length)}</span></div>
+      ${heatmap(u, { cw: 18, ch: 9, labels: false, values: false, width: true })}</button>`;
+  }).join("");
+  $("overview").querySelectorAll(".card").forEach(c => c.onclick = () => { setState(+c.dataset.n); window.scrollTo({ top: 0, behavior: "smooth" }); });
+}
+
+// ---------- comparison of two states: frequencies on a shared Hz axis (no mode matching) ----------
+function compareChart(tA, tB, nameA, nameB) {
+  const left = 112, right = 30, top = 22, rowH = 17, laneGap = 34, W = 760;
+  const lanes = [[tA, nameA, "var(--accent)"], [tB, nameB, "var(--cmp)"]];
+  const laneTop = [top, top + rowH * tA.modes.length + laneGap];
+  const bottom = laneTop[1] + rowH * tB.modes.length, H = bottom + 30;
+  const all = [...tA.freq.flat(), ...tB.freq.flat()];
+  const xmax = Math.ceil((Math.max(...all) + 1) / 5) * 5, xmin = Math.max(0, Math.floor((Math.min(...all) - 1) / 5) * 5);
+  const X = v => left + (v - xmin) / (xmax - xmin) * (W - left - right);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(L("viewCompare"))}">`;
+  for (let v = xmin; v <= xmax; v += 5) {
+    s += `<line x1="${X(v)}" x2="${X(v)}" y1="${top - 6}" y2="${bottom}" stroke="var(--line)"/>` +
+      `<text x="${X(v)}" y="${H - 10}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${v}</text>`;
+  }
+  s += `<text x="${W - 2}" y="${H - 10}" text-anchor="end" font-size="10.5" fill="var(--muted)">Hz</text>`;
+  s += `<g id="cmpGuide" visibility="hidden"><rect y="${top - 8}" height="${bottom - top + 10}" fill="var(--ink)" fill-opacity=".07"/>` +
+    `<line y1="${top - 8}" y2="${bottom + 2}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="4 3"/></g>`;
+  lanes.forEach(([t, name, col], k) => {
+    const y0 = laneTop[k];
+    s += `<text x="4" y="${y0 - 8}" font-size="11.5" font-weight="650" fill="${col}">${esc(name)}</text>`;
+    t.modes.forEach((m, r) => {
+      const y = y0 + rowH * r + rowH / 2, st = stats(t.freq[r]), mn = esc(modeName(m));
+      const tipText = L("rangeTip", esc(name), mn, fmt(st.m), fmt(st.sd));
+      s += `<text x="${left - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${mn}</text>`;
+      s += `<g data-m="${st.m}" data-s="${st.sd}" data-tip="${tipText}">` +
+        `<rect x="${left}" y="${y - rowH / 2}" width="${W - left - right}" height="${rowH}" fill="transparent"/>` +
+        `<rect x="${X(st.m - st.sd)}" y="${y - 5}" width="${Math.max(1.5, X(st.m + st.sd) - X(st.m - st.sd))}" height="10" rx="3" fill="${col}" fill-opacity=".22"/>` +
+        `<line x1="${X(st.m)}" x2="${X(st.m)}" y1="${y - 7}" y2="${y + 7}" stroke="${col}" stroke-width="2"/>` +
+        t.freq[r].map(v => `<circle cx="${X(v)}" cy="${y}" r="3.2" fill="var(--panel)" stroke="${col}" stroke-width="1.4"/>`).join("") + `</g>`;
+    });
+  });
+  return { svg: s + "</svg>", X };
+}
+let compareX = null;
+function renderCompare() {
+  const A = D.states[state.s], Bs = D.states[state.cmp], tA = A.dirs[state.d], tB = Bs.dirs[state.d];
+  $("compareSelA").value = state.s; $("compareSel").value = state.cmp;
+  $("compareTitle").textContent = L("compareTitle", stateName(A), stateName(Bs), dirName(state.d));
+  const c = compareChart(tA, tB, stateName(A), stateName(Bs));
+  $("compareChart").innerHTML = c.svg; compareX = c.X;
+  $("compareLegend").innerHTML = `<span><span class="swatch" style="background:var(--accent)"></span>${esc(stateName(A))}</span>` +
+    `<span><span class="swatch" style="background:var(--cmp)"></span>${esc(stateName(Bs))}</span>`;
+  const n = Math.max(tA.modes.length, tB.modes.length), cells = (t, r) => {
+    if (!t.freq[r]) return `<td class="gap">—</td><td>—</td><td>—</td>`;
+    const st = stats(t.freq[r]);
+    return `<td class="gap">${fmt(st.m)}</td><td>${fmt(st.sd)}</td><td class="${st.cv > CV_MARK ? "edited" : ""}">${state.full ? st.cv : st.cv.toFixed(1)} %</td>`;
+  };
+  let h = `<thead><tr><th rowspan="2">${L("modeCol")}</th><th class="grp gap ca" colspan="3">${esc(stateName(A))}</th><th class="grp gap cb" colspan="3">${esc(stateName(Bs))}</th></tr><tr>` +
+    [0, 1].map(() => `<th class="gap">${L("mean")} (Hz)</th><th>${L("std")}</th><th>${L("cv")}</th>`).join("") + `</tr></thead><tbody>`;
+  for (let r = 0; r < n; r++) h += `<tr><td>${esc(modeName((tA.modes[r] || tB.modes[r])))}</td>${cells(tA, r)}${cells(tB, r)}</tr>`;
+  $("compareTable").innerHTML = h + "</tbody>";
+}
+// hover guide: the mean ± std range of the hovered mode across both states
+$("compareChart").addEventListener("mousemove", e => {
+  const g = $("cmpGuide"), el = e.target.closest("[data-m]");
+  if (!g || !compareX) return;
+  if (!el) { g.setAttribute("visibility", "hidden"); return; }
+  const m = +el.dataset.m, sd = +el.dataset.s, [band, ln] = g.children;
+  band.setAttribute("x", compareX(m - sd)); band.setAttribute("width", Math.max(1.5, compareX(m + sd) - compareX(m - sd)));
+  ln.setAttribute("x1", compareX(m)); ln.setAttribute("x2", compareX(m));
+  g.setAttribute("visibility", "visible");
+});
+$("compareChart").addEventListener("mouseleave", () => { const g = $("cmpGuide"); if (g) g.setAttribute("visibility", "hidden"); });
+
+function renderBridgeHead() {
+  const S = D.states[state.s], T = B.states[state.s][state.test];
+  $("bridgeTitle").textContent = `${stateName(S)} · ${T.name} · ${L("modeWord")} ${state.mode + 1}`;
+  $("bridgeFreq").innerHTML = freqText(state.mode, false);
+  if (window.bridgeUpdate) window.bridgeUpdate();
+}
+
+function render() {
+  renderToolbar();
+  if (state.tab === "bridge") renderBridgeHead();
+  if (state.tab === "mac") renderMac();
+  if (state.tab === "data") renderEdit();
+  saveUi();
+}
+
+// tooltip for SVG elements (the 3D views set it themselves)
+const tip = $("tip");
+function showTip(text, x, y) {
+  if (!text) { tip.style.display = "none"; return; }
+  tip.textContent = text; tip.style.display = "block";
+  tip.style.left = Math.min(x + 12, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (y + 14) + "px";
+}
+document.addEventListener("mousemove", e => {
+  if (e.target.closest("#scene3d, #scene")) return;
+  const el = e.target.closest("[data-tip]");
+  showTip(el && el.dataset.tip, e.clientX, e.clientY);
+});
+document.addEventListener("click", e => { const m = $("layersMenu"); if (m.open && !m.contains(e.target)) m.open = false; });
+
+// ---------- changed MAC tables: kept in this browser only ----------
+const STORE = "rt345-mac-edits-v1";
+function loadEdits() {
+  try {
+    const e = JSON.parse(localStorage.getItem(STORE) || "{}");
+    for (const k in e) { const [i, d] = k.split("|"); if (D.states[i] && D.states[i].dirs[d]) D.states[i].dirs[d] = e[k]; }
+  } catch (_) { /* storage not available: start from the provided values */ }
+}
+function saveEdits() {
+  const e = {};
+  D.states.forEach((s, i) => ["y", "z"].forEach(d => { if (s.dirs[d].origin) e[`${i}|${d}`] = s.dirs[d]; }));
+  try { localStorage.setItem(STORE, JSON.stringify(e)); return true; } catch (_) { return false; }
+}
+function changed() { state.version++; const ok = saveEdits(); renderToolbar(); return ok; }
+const sameShape = (a, b) => a.modes.length === b.modes.length && a.tests.length === b.tests.length && a.pairs.join() === b.pairs.join();
+
+// ---------- manual editing ----------
+function editTitle() {
+  $("editTitle").innerHTML = esc(L("editTitle", stateName(D.states[state.s]), dirName(state.d))) + originText(cur());
+}
+function renderEdit() {
+  const t = cur(), o = ORIG[state.s].dirs[state.d], same = sameShape(t, o);
+  editTitle();
+  let h = `<thead><tr><th rowspan="2">${L("modeCol")}</th><th class="grp" colspan="${t.tests.length}">${L("freqHz")}</th><th class="grp" colspan="${t.pairs.length}">${L("macBetween")}</th></tr><tr>`;
+  h += t.tests.map(x => `<th>${esc(x)}</th>`).join("") + t.pairs.map(p => `<th>${esc(p)}</th>`).join("") + "</tr></thead><tbody>";
+  t.modes.forEach((m, r) => {
+    const mn = esc(modeName(m));
+    const cell = (k, c, v) => `<td><input inputmode="decimal" data-k="${k}" data-r="${r}" data-c="${c}" value="${v}"
+      class="${!same || o[k][r][c] !== v ? "changed" : ""}" aria-label="${mn} ${k === "freq" ? t.tests[c] + " " + L("freqWord") : "MAC " + t.pairs[c]}"></td>`;
+    h += `<tr><td>${mn}</td>` + t.freq[r].map((v, c) => cell("freq", c, v)).join("") + t.mac[r].map((v, c) => cell("mac", c, v)).join("") + "</tr>";
+  });
+  $("editTable").innerHTML = h + "</tbody>";
+}
+function parseNum(txt) {
+  txt = String(txt).trim().replace(",", ".");
+  return /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(txt) ? Number(txt) : NaN;
+}
+function setStatus(id, text, ok) { const el = $(id); el.textContent = text; el.className = "status " + (ok ? "ok" : "err"); }
+$("editTable").addEventListener("change", e => {
+  const inp = e.target; if (!inp.dataset.k) return;
+  const t = cur(), o = ORIG[state.s].dirs[state.d];
+  const k = inp.dataset.k, r = +inp.dataset.r, c = +inp.dataset.c, v = parseNum(inp.value);
+  const where = `${modeName(t.modes[r])}, ${k === "freq" ? L("freqOf", t.tests[c]) : "MAC " + t.pairs[c]}`;
+  const bad = msg => { inp.classList.add("bad"); setStatus("editStatus", `${where}: ${L(msg)} ${L("notSaved")}`, false); };
+  if (Number.isNaN(v)) return bad("needNumber");
+  if (k === "mac" && (v < 0 || v > 1)) return bad("macRange");
+  if (k === "freq" && v <= 0) return bad("freqPos");
+  inp.classList.remove("bad");
+  t[k][r][c] = v; inp.value = v;
+  if (!t.origin) t.origin = "manual";
+  inp.classList.toggle("changed", !sameShape(t, o) || o[k][r][c] !== v);
+  editTitle();
+  setStatus("editStatus", L("saved", where, v) + (changed() ? "" : L("noStore")), true);
+});
+$("revertOne").onclick = () => {
+  D.states[state.s].dirs[state.d] = clone(ORIG[state.s].dirs[state.d]); changed(); render();
+  setStatus("editStatus", L("revertedOne", stateName(D.states[state.s]), dirName(state.d)), true);
+};
+$("revertAll").onclick = () => {
+  if (!confirm(L("confirmAll"))) return;
+  D.states.forEach((s, i) => { s.dirs = clone(ORIG[i].dirs); }); changed(); render();
+  setStatus("editStatus", L("revertedAll"), true);
+};
+
+// ---------- CSV export, same format as the upload ----------
+function toCsv(t) {
+  const lines = [["Mod", ...t.tests.map(x => x.replace(" ", "_")), ...t.pairs.map(p => "MAC_" + p.replace("–", "_"))].join(",")];
+  t.modes.forEach((m, r) => lines.push([m, ...t.freq[r], ...t.mac[r]].join(",")));
+  return lines.join("\r\n") + "\r\n";
+}
+function download(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }));
+  a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const csvName = () => `${D.states[state.s].name.replace(" ", "")}_MAC_${state.d.toUpperCase()}.csv`;
+$("downloadCsv").onclick = () => download(csvName(), toCsv(cur()));
+$("downloadTemplate").onclick = () => download("template_" + csvName(), toCsv(cur()));
+
+// ---------- file upload ----------
+let upload = null;   // { name, sheets: {sheet name: rows}, table }
+D.states.forEach((s, i) => ["targetState", "compareSelA", "compareSel"].forEach(id => $(id).add(new Option(s.name, i))));
+$("compareSel").onchange = () => { state.cmp = +$("compareSel").value; render(); };
+$("compareSelA").onchange = () => setState(+$("compareSelA").value);   // state 1 = the state selected in the toolbar
+$("compareSwap").onclick = () => { [state.s, state.cmp] = [state.cmp, state.s]; setState(state.s); };
+function parseCsv(text) {
+  text = text.replace(/^﻿/, "");
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  const first = lines[0] || "", count = ch => first.split(ch).length - 1;
+  const sep = count(";") > count(",") ? ";" : count("\t") > count(",") ? "\t" : ",";
+  return lines.map(line => {
+    const cells = []; let cell = "", q = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (q) { if (ch === '"' && line[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+      else if (ch === '"') q = true; else if (ch === sep) { cells.push(cell); cell = ""; } else cell += ch;
+    }
+    cells.push(cell);
+    return cells.map(c => c.trim());
+  });
+}
+// header row starting with Mod / Eslestirilen_Mod; columns Test_k and MAC_i_j are read by name
+function tableFromRows(rows) {
+  const errors = [], norm = c => String(c ?? "").trim();
+  const h = rows.findIndex(r => r && /^(mod|eslestirilen_mod|eşleştirilen_mod)$/i.test(norm(r[0])));
+  if (h < 0) return { errors: [L("errNoHeader")] };
+  const header = rows[h].map(norm), tcols = [], mcols = [];
+  header.forEach((c, i) => {
+    let m;
+    if ((m = c.match(/^test[\s_]*(\d+)$/i))) tcols.push({ i, n: +m[1] });
+    else if ((m = c.match(/^mac[\s_]*(\d+)[\s_\-–]+(\d+)$/i))) mcols.push({ i, a: Math.min(+m[1], +m[2]), b: Math.max(+m[1], +m[2]) });
+  });
+  tcols.sort((x, y) => x.n - y.n); mcols.sort((x, y) => x.a - y.a || x.b - y.b);
+  if (tcols.length < 2) errors.push(L("errTwoTests"));
+  if (!mcols.length) errors.push(L("errOneMac"));
+  const nums = new Set(tcols.map(c => c.n));
+  if (nums.size !== tcols.length) errors.push(L("errDupTest"));
+  const seen = new Set();
+  mcols.forEach(c => {
+    if (!nums.has(c.a) || !nums.has(c.b) || c.a === c.b) errors.push(L("errPairTests", header[c.i]));
+    if (seen.has(c.a + "-" + c.b)) errors.push(L("errDupPair", c.a, c.b));
+    seen.add(c.a + "-" + c.b);
+  });
+  const body = rows.slice(h + 1).filter(r => r && /^mod[\s_]*\d/i.test(norm(r[0])));
+  if (!body.length) errors.push(L("errNoRows"));
+  const t = { modes: [], tests: tcols.map(c => "Test " + c.n), pairs: mcols.map(c => `${c.a}–${c.b}`), freq: [], mac: [] };
+  body.forEach(r => {
+    const m = norm(r[0]).replace(/^mod[\s_]*/i, "Mod ");
+    const val = col => {
+      const raw = r[col.i], v = typeof raw === "number" ? raw : parseNum(norm(raw));
+      if (norm(raw) === "") errors.push(L("errEmpty", m, header[col.i]));
+      else if (Number.isNaN(v)) errors.push(L("errNaN", m, header[col.i], norm(raw)));
+      return v;
+    };
+    t.modes.push(m);
+    t.freq.push(tcols.map(c => { const v = val(c); if (v <= 0) errors.push(L("errFreq", m, header[c.i])); return v; }));
+    t.mac.push(mcols.map(c => { const v = val(c); if (v < 0 || v > 1) errors.push(L("errMac", m, header[c.i], v)); return v; }));
+  });
+  return errors.length ? { errors } : { table: t, errors };
+}
+function loadSheetJS() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    s.onload = ok;
+    s.onerror = () => fail(new Error(L("sheetjsFail")));
+    document.head.append(s);
+  });
+}
+function showUpload() {
+  const errs = $("fileErrors");
+  errs.hidden = true; errs.innerHTML = ""; $("filePreview").innerHTML = ""; $("applyFile").disabled = true;
+  if (!upload) return;
+  const res = tableFromRows(upload.sheets[$("sheetSelect").value]);
+  if (res.errors.length) {
+    errs.hidden = false;
+    errs.innerHTML = res.errors.slice(0, 12).map(e => `<li>${esc(e)}</li>`).join("") + (res.errors.length > 12 ? `<li>${L("moreErrors", res.errors.length - 12)}</li>` : "");
+    setStatus("fileStatus", L("readFailed"), false);
+    upload.table = null; return;
+  }
+  const t = upload.table = res.table, target = D.states[+$("targetState").value].dirs[$("targetDir").value];
+  setStatus("fileStatus", L("readOk", t.modes.length, t.tests.length, t.pairs.length) +
+    (t.tests.length !== target.tests.length || t.modes.length !== target.modes.length
+      ? L("shapeNote", target.modes.length, target.tests.length, t.modes.length, t.tests.length) : ""), true);
+  $("filePreview").innerHTML = `<table>${table(t, false)}</table>`;
+  $("applyFile").disabled = false;
+}
+// target suggested from the file and sheet name (Damage4_Capraz_MAC_Z.xlsx, Base2_Y_Analizi, …); the user can change it
+function guessTarget() {
+  const sheet = $("sheetSelect").value.toLowerCase(), txt = (upload.name + " " + sheet).toLowerCase();
+  let m, s = null, d = null;
+  if ((m = txt.match(/(damage|hasar|dmg)[\s_]*(\d)/))) s = 1 + +m[2];
+  else if ((m = txt.match(/base(?:line)?[\s_]*(\d)/))) s = +m[1] - 1;
+  if ((m = sheet.match(/(?:^|[_\s-])([yz])(?=[_\s.-]|$)/)) || (m = txt.match(/(?:^|[_\s-])([yz])(?=[_\s.-]|$)/))) d = m[1];
+  if (s !== null && D.states[s]) $("targetState").value = s;
+  if (d) $("targetDir").value = d;
+}
+$("fileInput").onchange = async e => {
+  const f = e.target.files[0];
+  upload = null; $("sheetRow").hidden = true; $("sheetSelect").innerHTML = "";
+  if (!f) { showUpload(); setStatus("fileStatus", "", true); return; }
+  try {
+    let sheets;
+    if (/\.xlsx?$/i.test(f.name)) {
+      setStatus("fileStatus", L("readingXlsx"), true);
+      await loadSheetJS();
+      const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+      sheets = Object.fromEntries(wb.SheetNames.map(n => [n, XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: "" })]));
+    } else {
+      sheets = { [f.name]: parseCsv(await f.text()) };
+    }
+    upload = { name: f.name, sheets };
+    Object.keys(sheets).forEach(n => $("sheetSelect").add(new Option(n, n)));
+    $("sheetRow").hidden = Object.keys(sheets).length < 2;
+    $("targetState").value = state.s; $("targetDir").value = state.d;
+    guessTarget(); showUpload();
+  } catch (err) { setStatus("fileStatus", err.message, false); }
+};
+$("sheetSelect").onchange = () => { guessTarget(); showUpload(); };
+$("targetState").onchange = $("targetDir").onchange = () => showUpload();
+$("applyFile").onclick = () => {
+  if (!upload || !upload.table) return;
+  const i = +$("targetState").value, d = $("targetDir").value, multi = Object.keys(upload.sheets).length > 1;
+  D.states[i].dirs[d] = { ...clone(upload.table), sources: [], origin: "file", file: upload.name + (multi ? " / " + $("sheetSelect").value : "") };
+  const saved = changed();
+  state.s = i; state.d = d; render();
+  setStatus("fileStatus", L("applied", upload.name, stateName(D.states[i]), dirName(d)) + (saved ? "" : L("noStore")), true);
+};
+
+// ---------- start ----------
+loadEdits();
+if (!I18N[state.lang]) state.lang = "tr";
+if (!["bridge", "mac", "data"].includes(state.tab)) state.tab = "bridge";
+state.s = Math.min(Math.max(0, state.s | 0), D.states.length - 1);
+state.test = Math.min(state.test | 0, B.states[state.s].length - 1);
+if (!(state.cmp >= 0 && state.cmp < D.states.length)) state.cmp = state.s === 1 ? 0 : 1;
+if (!["table", "compare", "3d"].includes(state.macView)) state.macView = "table";
+readColors();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); render(); });
+buildToolbar();
+applyLang();
+render();
+</script>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const num = (v, d = 2) => v.toFixed(d).replace("-", "−");
+const $ = id => document.getElementById(id);
+
+function makeView(host) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  host.prepend(renderer.domElement);
+  const labels = new CSS2DRenderer();
+  Object.assign(labels.domElement.style, { position: "absolute", top: "0", left: "0", pointerEvents: "none" });
+  host.append(labels.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  const view = { host, renderer, labels, scene, camera, controls, w: 0, h: 0 };
+  new ResizeObserver(() => {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    view.w = w; view.h = h; renderer.setSize(w, h); labels.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+  }).observe(host);
+  return view;
+}
+function label(html, cls, parent, pos) {
+  const d = document.createElement("div"); d.className = cls; d.innerHTML = html;
+  const o = new CSS2DObject(d); o.position.copy(pos); parent.add(o); return o;
+}
+
+// ==================== 3D bridge: mode shapes ====================
+const bv = makeView($("scene"));
+$("msgBridge").hidden = true;
+{
+  const { scene, camera, controls } = bv;
+  camera.position.set(-8, 7.5, 11.5); controls.target.set(0, 0, 0);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.2); dl.position.set(5, 12, 8); scene.add(dl);
+}
+// h5 coordinates (X longitudinal, Y lateral, Z vertical) -> three (x, y = up, z)
+const P = B.sensors.map(s => B.positions[s]);
+const Xs = [...new Set(P.map(p => p[0]))].sort((a, b) => a - b);
+const Ys = [...new Set(P.map(p => p[1]))].sort((a, b) => a - b);
+const cx = (Xs[0] + Xs.at(-1)) / 2, cy = (Ys[0] + Ys.at(-1)) / 2;
+const h2t = (X, Y, Z) => new THREE.Vector3(X - cx, Z, -(Y - cy));
+const rest = P.map(([X, Y, Z]) => h2t(X, Y, Z));
+// grid: same Y = same girder line, same X = same cross-section (derived from the data)
+const grid = Ys.map(Y => Xs.map(X => P.findIndex(p => p[0] === X && p[1] === Y)));
+const Zs = P.map(p => p[2]);
+
+const surfaceGeo = new THREE.BufferGeometry();
+surfaceGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(rest.length * 3), 3));
+surfaceGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(rest.length * 3), 3));
+const idx = [];
+for (let r = 0; r < Ys.length - 1; r++) for (let c = 0; c < Xs.length - 1; c++) {
+  const a = grid[r][c], b = grid[r][c + 1], d = grid[r + 1][c], e = grid[r + 1][c + 1];
+  idx.push(a, b, e, a, e, d);
+}
+surfaceGeo.setIndex(idx);
+bv.scene.add(new THREE.Mesh(surfaceGeo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })));
+
+const segs = [];
+grid.forEach(row => row.slice(1).forEach((v, i) => segs.push([row[i], v])));
+Xs.forEach((_, c) => grid.slice(1).forEach((row, r) => segs.push([grid[r][c], row[c]])));
+function lineSet(mat) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(segs.length * 6), 3));
+  return new THREE.LineSegments(g, mat);
+}
+function writeLines(lines, pts) {
+  const a = lines.geometry.attributes.position.array;
+  segs.forEach(([i, j], k) => { pts[i].toArray(a, k * 6); pts[j].toArray(a, k * 6 + 3); });
+  lines.geometry.attributes.position.needsUpdate = true; lines.geometry.computeBoundingSphere();
+}
+const gridLines = lineSet(new THREE.LineBasicMaterial({ color: css("--sensor") })); bv.scene.add(gridLines);
+const restGroup = new THREE.Group(); bv.scene.add(restGroup);
+const restLines = lineSet(new THREE.LineDashedMaterial({ color: css("--ghost"), dashSize: 0.18, gapSize: 0.12 }));
+writeLines(restLines, rest); restLines.computeLineDistances(); restGroup.add(restLines);
+const ghostMat = new THREE.MeshBasicMaterial({ color: css("--ghost") }), smallSphere = new THREE.SphereGeometry(0.05, 10, 8);
+rest.forEach(p => { const m = new THREE.Mesh(smallSphere, ghostMat); m.position.copy(p); restGroup.add(m); });
+
+const sensorMat = new THREE.MeshLambertMaterial({ color: css("--sensor") }), sphere = new THREE.SphereGeometry(0.09, 16, 12);
+const points = rest.map(p => {
+  const m = new THREE.Mesh(sphere, sensorMat); bv.scene.add(m);
+  m.userData.lbl = label("", "lbl", m, new THREE.Vector3(0, 0.32, 0)); return m;
+});
+
+// y / z arrows: direction and size of the mode value at each sensor (±1 -> ARROW_L m, independent of scaling)
+const ARROW_L = 0.8, COLOR_Y = 0x2e9b5a, COLOR_Z = 0x2f6fd8;
+const arrowGroup = new THREE.Group(); arrowGroup.visible = false; bv.scene.add(arrowGroup);
+const arrows = rest.map(() => {
+  const ay = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(), 0.5, COLOR_Y, 0.12, 0.08);
+  const az = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.5, COLOR_Z, 0.12, 0.08);
+  [ay, az].forEach(o => o.traverse(m => { if (m.material) m.material.depthTest = false; m.renderOrder = 10; }));
+  arrowGroup.add(ay, az);
+  const ly = label("", "arrow-lbl", arrowGroup, new THREE.Vector3()), lz = label("", "arrow-lbl", arrowGroup, new THREE.Vector3());
+  ly.element.style.color = "#2e9b5a"; lz.element.style.color = "#2f6fd8";
+  return { ay, az, ly, lz };
+});
+const DIR_Y = new THREE.Vector3(0, 0, -1), DIR_Z = new THREE.Vector3(0, 1, 0);
+function updateArrow(arrow, lbl, dir, v, origin) {
+  const L = Math.abs(v) * ARROW_L, d = dir.clone().multiplyScalar(Math.sign(v) || 1);
+  arrow.visible = L > 0.02 && arrowGroup.visible;
+  if (arrow.visible) { arrow.position.copy(origin); arrow.setDirection(d); arrow.setLength(L, Math.min(0.12, L * 0.5), 0.08); }
+  lbl.visible = arrowGroup.visible;
+  lbl.position.copy(origin).addScaledVector(d, L + 0.15);
+}
+
+// dimensions and axes (relative to the rest position); dimension texts follow the language
+const dims = new THREE.Group(); bv.scene.add(dims);
+let dimX, dimY;
+const lenX = Xs.at(-1) - Xs[0], lenY = Ys.at(-1) - Ys[0];
+{
+  const mat = new THREE.LineBasicMaterial({ color: css("--muted") });
+  const off = 0.9, x0 = Xs[0], x1 = Xs.at(-1), y0 = Ys[0], y1 = Ys.at(-1), zb = Math.min(...Zs);
+  const draw = pts => dims.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
+  const a = h2t(x0, y0 - off, zb), b = h2t(x1, y0 - off, zb);
+  draw([a, b]); draw([h2t(x0, y0 - off * 0.7, zb), h2t(x0, y0 - off * 1.3, zb)]); draw([h2t(x1, y0 - off * 0.7, zb), h2t(x1, y0 - off * 1.3, zb)]);
+  dimX = label("", "dim", dims, a.clone().lerp(b, 0.5));
+  const c = h2t(x0 - off, y0, zb), d = h2t(x0 - off, y1, zb);
+  draw([c, d]); draw([h2t(x0 - off * 0.7, y0, zb), h2t(x0 - off * 1.3, y0, zb)]); draw([h2t(x0 - off * 0.7, y1, zb), h2t(x0 - off * 1.3, y1, zb)]);
+  dimY = label("", "dim", dims, c.clone().lerp(d, 0.5));
+  const o = h2t(x0 - off, y0 - off, zb), AL = 1.4;
+  const axis = (dir, color, name) => {
+    dims.add(new THREE.ArrowHelper(dir, o, AL, color, 0.25, 0.14));
+    label(name, "axis-lbl", dims, o.clone().addScaledVector(dir, AL + 0.3)).element.style.color = "#" + new THREE.Color(color).getHexString();
+  };
+  axis(new THREE.Vector3(1, 0, 0), 0xd0453a, "X");
+  axis(new THREE.Vector3(0, 0, -1), COLOR_Y, "Y");
+  axis(new THREE.Vector3(0, 1, 0), COLOR_Z, "Z");
+}
+window.bridgeLang = () => {
+  dimX.element.textContent = `${num(lenX)} ${L("dimX")}`;
+  dimY.element.textContent = `${num(lenY)} ${L("dimY")}`;
+};
+window.bridgeLang();
+
+let playing = false, t0 = performance.now(), phase = 1;
+const showScale = () => $("scaleOut").value = num(+$("scale").value, 1) + " m"; $("scale").oninput = showScale; showScale();
+$("animate").onclick = e => { playing = !playing; e.target.setAttribute("aria-pressed", playing); if (playing) t0 = performance.now() - 500; else phase = 1; };
+$("restToggle").onchange = e => restGroup.visible = e.target.checked;
+// CSS2D labels ignore the visibility of their parent group, so every object is switched individually
+$("dimsToggle").onchange = e => dims.traverse(o => o.visible = e.target.checked);
+$("namesToggle").onchange = $("arrowsToggle").onchange = () => window.bridgeUpdate();
+const shape = () => B.states[state.s][state.test];
+
+window.bridgeUpdate = function () {
+  const T = shape(), names = $("namesToggle").checked, g = state.full ? (v => String(v).replace("-", "−")) : num;
+  arrowGroup.visible = $("arrowsToggle").checked;
+  points.forEach((n, i) => {
+    n.userData.lbl.visible = names;
+    n.userData.lbl.element.innerHTML = `<b>${B.sensors[i]}</b>`;
+    arrows[i].ly.element.textContent = "y " + g(T.y[state.mode][i]);
+    arrows[i].lz.element.textContent = "z " + g(T.z[state.mode][i]);
+  });
+};
+window.bridgeUpdate();
+
+const cNeg = new THREE.Color(css("--neg")), cPos = new THREE.Color(css("--pos")), cMid = new THREE.Color(css("--mid"));
+const current = rest.map(p => p.clone());
+function drawBridge(now) {
+  if (playing) phase = Math.sin((now - t0) / 2000 * 2 * Math.PI);
+  const T = shape(), fz = T.z[state.mode], fy = T.y[state.mode], k = +$("scale").value;
+  const pos = surfaceGeo.attributes.position.array, col = surfaceGeo.attributes.color.array, c = new THREE.Color();
+  rest.forEach((p, i) => {
+    current[i].set(p.x, p.y + k * fz[i] * phase, p.z - k * fy[i] * phase);   // three: y = vertical (h5 Z), z = -(h5 Y)
+    current[i].toArray(pos, i * 3); points[i].position.copy(current[i]);
+    const u = fz[i] * phase; c.copy(cMid).lerp(u < 0 ? cNeg : cPos, Math.min(1, Math.abs(u)));
+    c.toArray(col, i * 3);
+  });
+  surfaceGeo.attributes.position.needsUpdate = true; surfaceGeo.attributes.color.needsUpdate = true;
+  surfaceGeo.computeVertexNormals();
+  writeLines(gridLines, current);
+  arrows.forEach((a, i) => { updateArrow(a.ay, a.ly, DIR_Y, fy[i], current[i]); updateArrow(a.az, a.lz, DIR_Z, fz[i], current[i]); });
+}
+
+// ==================== 3D MAC bar graph ====================
+const mv = makeView($("scene3d"));
+$("msg3d").hidden = true;
+mv.scene.add(new THREE.AmbientLight(0xffffff, 1.6));
+{ const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(6, 12, 8); mv.scene.add(sun); }
+const H = 5, STEP = 1.2, SIZE = 0.82;   // drawn height of MAC = 1, distance between bars, bar footprint
+let group = null, bars = [], lastKey = "";
+function line(points, color) { return new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color })); }
+function resetView(nx, nz) {
+  const span = Math.max(nx, nz) * STEP;
+  mv.camera.position.set(span * 1.05, H * 1.55, span * 1.35);
+  mv.controls.target.set(0, H * 0.32, 0); mv.controls.update();
+}
+window.draw3d = function () {
+  const S = DATA.states[state.s], t = S.dirs[state.d], showValues = $("values3d").checked;
+  const key = [state.s, state.d, showValues, state.full, state.version, state.lang, css("--line")].join("|");
+  if (key === lastKey) return;
+  const reset = !group || group.userData.nx !== t.pairs.length || group.userData.nz !== t.modes.length;
+  lastKey = key;
+  if (group) { group.traverse(o => { if (o.isCSS2DObject) o.element.remove(); o.geometry?.dispose(); o.material?.dispose(); }); mv.scene.remove(group); }
+  group = new THREE.Group(); bars = [];
+  group.userData.nx = t.pairs.length; group.userData.nz = t.modes.length;
+  const gridColor = new THREE.Color(css("--line")), mutedColor = new THREE.Color(css("--muted"));
+  const nx = t.pairs.length, nz = t.modes.length;
+  const x0 = -(nx - 1) * STEP / 2, z0 = -(nz - 1) * STEP / 2, X = j => x0 + j * STEP, Z = r => z0 + r * STEP;
+  const xmin = x0 - STEP / 2, xmax = -x0 + STEP / 2, zmin = z0 - STEP / 2, zmax = -z0 + STEP / 2;
+  const V = (a, b, c) => new THREE.Vector3(a, b, c);
+  for (let j = 0; j <= nx; j++) group.add(line([V(xmin + j * STEP, 0, zmin), V(xmin + j * STEP, 0, zmax)], gridColor));
+  for (let r = 0; r <= nz; r++) group.add(line([V(xmin, 0, zmin + r * STEP), V(xmax, 0, zmin + r * STEP)], gridColor));
+  for (const v of [0.25, 0.5, 0.75, 1]) {
+    group.add(line([V(xmin, v * H, zmax), V(xmin, v * H, zmin), V(xmax, v * H, zmin)], gridColor));
+    group.add(line([V(xmin - 0.15, v * H, zmax), V(xmin, v * H, zmax)], mutedColor));
+    label(v.toFixed(2), "lbl3", group, V(xmin - 0.45, v * H, zmax));
+  }
+  // MAC axis on the front-left corner so that the bars do not hide it
+  group.add(line([V(xmin, 0, zmax), V(xmin, H, zmax)], mutedColor));
+  label("0", "lbl3", group, V(xmin - 0.45, 0, zmax));
+  label("MAC", "lbl3 axis", group, V(xmin - 0.45, H + 0.55, zmax));
+  t.pairs.forEach((p, j) => label(p, "lbl3", group, V(X(j), 0, zmax + 0.55)));
+  label(L("testPair"), "lbl3 axis", group, V(0, 0, zmax + 1.25));
+  t.modes.forEach((m, r) => label(modeName(m), "lbl3", group, V(xmax + 0.75, 0, Z(r))));
+  // bars: one per (mode, test pair), height = MAC, colour = MAC on the heat scale
+  t.modes.forEach((m, r) => t.mac[r].forEach((v, j) => {
+    const hgt = Math.max(v * H, 0.02), c = heatRgb(v);
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(SIZE, hgt, SIZE),
+      new THREE.MeshStandardMaterial({ color: new THREE.Color(`rgb(${c})`), roughness: 0.6, metalness: 0.05 }));
+    mesh.position.set(X(j), hgt / 2, Z(r));
+    mesh.userData.tip = `${stateName(S)} · ${dirName(state.d)} · ${modeName(m)} · MAC ${t.pairs[j]} = ${v}`;
+    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), new THREE.LineBasicMaterial({ color: gridColor })));
+    group.add(mesh); bars.push(mesh);
+    if (showValues) label(state.full ? String(v) : v.toFixed(2), "val", group, V(X(j), hgt + 0.28, Z(r)));
+  }));
+  mv.scene.add(group);
+  if (reset) resetView(nx, nz);
+};
+$("values3d").onchange = () => window.draw3d();
+$("reset3d").onclick = () => { const t = DATA.states[state.s].dirs[state.d]; resetView(t.pairs.length, t.modes.length); };
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+mv.renderer.domElement.addEventListener("mousemove", e => {
+  const r = mv.renderer.domElement.getBoundingClientRect();
+  mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(mouse, mv.camera);
+  const hit = ray.intersectObjects(bars, false)[0];
+  showTip(hit && hit.object.userData.tip, e.clientX, e.clientY);
+});
+mv.renderer.domElement.addEventListener("mouseleave", () => showTip(null));
+
+// one loop; only the visible view is drawn
+function loop(now) {
+  if (state.tab === "bridge" && bv.w) {
+    drawBridge(now); bv.controls.update(); bv.renderer.render(bv.scene, bv.camera); bv.labels.render(bv.scene, bv.camera);
+  } else if (state.tab === "mac" && state.macView === "3d" && mv.w) {
+    window.draw3d(); mv.controls.update(); mv.renderer.render(mv.scene, mv.camera); mv.labels.render(mv.scene, mv.camera);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+<script>
+// shown only if three.js could not be loaded (no internet connection)
+setTimeout(() => { if (!window.draw3d) ["msgBridge", "msg3d"].forEach(id => { const m = document.getElementById(id); m.hidden = false;
+  m.textContent = L("failed3d"); }); }, 8000);
+</script>
+</body>
+</html>

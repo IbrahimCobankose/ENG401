@@ -1,7 +1,7 @@
 """
 ENG401 - Classification of the Route 345 Bridge acceleration data into folders
 
-Usage :  python src/rt345_tasnif.py
+Usage :  python src/rt345_classify.py
 Output:  into the Rt345Bridge.h5/ folder at the project root
     Undamaged/<baseline_k>/<test_k>/undamaged_<baselinek>_<testk>_<y|z>.csv
     Damaged/<damage_k>/<test_k>/damaged_<damagek>_<testk>_<y|z>.csv

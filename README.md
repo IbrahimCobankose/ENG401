@@ -36,7 +36,7 @@ All scripts are run from the project root.
 ### Route 345 classification
 
 ```bash
-python src/rt345_tasnif.py
+python src/rt345_classify.py
 ```
 
 Writes one CSV file per test and direction:
@@ -56,9 +56,9 @@ row *i* corresponds to *t = i / 128* s.
 ### SDOF classification
 
 ```bash
-python src/sdof_tasnif.py                 # all scenarios
-python src/sdof_tasnif.py D1 D2_1         # selected scenarios
-python src/sdof_tasnif.py D1 --limit 5    # trial run: first 5 hours of each scenario
+python src/sdof_classify.py                 # all scenarios
+python src/sdof_classify.py D1 D2_1         # selected scenarios
+python src/sdof_classify.py D1 --limit 5    # trial run: first 5 hours of each scenario
 ```
 
 Writes one single-column CSV file per scenario (`SDOF/D1.csv`, `SDOF/D2_1.csv`, …, `SDOF/D5.csv`).
@@ -68,7 +68,7 @@ record *r div 18000* at *t = (r mod 18000) / 100* s. The sensor-fault scenario D
 ### 3D visualization of mode shapes
 
 ```bash
-python src/kopru_3b.py
+python src/bridge_3d.py
 ```
 
 Reads the mode shape files (`2.Aşama/Hasarsız Modlar_son/…`, not included in this repository) and the
@@ -76,19 +76,74 @@ sensor positions from the Route 345 dataset, and writes `2.Aşama/bridge_modes_3
 A generated copy of this page is included in the repository and can be opened directly in a browser
 (an internet connection is needed to load three.js).
 
+### Modal results page (phase 3)
+
+```bash
+python src/modal_page.py
+```
+
+Writes `3.Aşama/modal_page.html`, a single page (Turkish / English interface, switched with TR / EN) built from the files of the Civil Engineering team
+(`2.Aşama/…`, `3.Aşama/…`, not included in this repository) and the sensor positions of the Route 345 dataset:
+
+- **3B Köprü:** the mode shapes of Baseline 1–2 and Damage 1–6 (every test, modes 1–8, y and z together) at the sensor
+  positions, with the frequency of the selected mode taken from the MAC table.
+- **MAC tabloları:** for each state and direction the matched modes, test frequencies and MAC values between tests, the
+  mean, standard deviation (n−1) and coefficient of variation of each mode's test frequencies, a frequency scatter, a MAC
+  graph, an overview of all states, a comparison of the frequencies of two states on a shared axis (no mode
+  matching) and a 3D MAC bar graph. Except for these statistics, the values are shown as given.
+- **Veri yükle:** change a MAC table by editing cells or uploading a CSV/xlsx file in the same layout (header row
+  `Mod, Test_1…, MAC_i_j…`, described on the page); changes are kept only in the browser (localStorage) and can be
+  downloaded as CSV.
+
+The tables and CSV upload work offline;
+the 3D views (three.js) and xlsx upload (SheetJS) load their libraries from a CDN.
+
+### Publishing the page (GitHub Pages, password protected)
+
+```bash
+python src/modal_page.py
+node src/encrypt_page.mjs
+```
+
+The second command asks for a password (at least 10 characters; or set `PAGE_PASSWORD`) and writes `docs/index.html`:
+a login form plus the page encrypted with AES-256-GCM (key from PBKDF2-SHA256, 600 000 iterations). The data cannot be
+read from the published file without the password; the password is not stored anywhere. Commit `docs/index.html` and
+enable GitHub Pages with *Settings → Pages → Deploy from a branch → main / docs*. The page only opens over https
+(or localhost), because the browser's Web Crypto API is not available elsewhere. The unencrypted page
+(`3.Aşama/modal_page.html`) is not committed.
+
+### Report figures
+
+```bash
+python src/report_figures.py
+```
+
+Writes Figures 1–3 and 6 of the interim report to `figures/`: the plan view of the Route 345 accelerometers
+(positions from the h5 file) and sample time series read from the classified CSV files
+(run the two classification scripts first) and the data flow diagram between the scripts.
+
+Note: to get values bit-identical to the source, read the Route 345 CSVs with
+`pd.read_csv(..., header=None, float_precision="round_trip")`; the SDOF values are float32 in the
+source and match it exactly after conversion to float32.
+
 ## Repository structure
 
 ```
 src/
-├── rt345_tasnif.py          Route 345 classification
-├── sdof_tasnif.py           SDOF classification
-├── kopru_3b.py              builds the 3D visualization page
-└── kopru_3b_sablon.html     page template (three.js)
+├── rt345_classify.py          Route 345 classification
+├── sdof_classify.py           SDOF classification
+├── bridge_3d.py              builds the 3D visualization page
+├── bridge_3d_template.html     page template (three.js)
+├── modal_page.py              builds the phase 3 modal results page
+├── modal_page_template.html   page template
+├── encrypt_page.mjs           password protected copy for GitHub Pages (Node.js)
+└── report_figures.py              Figures 1–3 and 6 of the interim report
 2.Aşama/bridge_modes_3d.html generated 3D visualization
+docs/index.html              published page (encrypted)
 ENG401_Ara_Rapor_Bilgisayar_Muhendisligi.docx   interim report
 requirements.txt
 ```
 
 ## Libraries
 
-Python 3.12, NumPy, pandas, h5py (HDF5) and three.js (r160, loaded from a CDN).
+Python 3.12, NumPy, pandas, h5py (HDF5), Matplotlib and three.js (r160, loaded from a CDN).

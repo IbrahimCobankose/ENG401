@@ -2,9 +2,9 @@
 ENG401 - Classification of the SDOF SHM benchmark acceleration data into one CSV per scenario
 
 Usage:
-    python src/sdof_tasnif.py                 # all scenarios in SCENARIOS
-    python src/sdof_tasnif.py D1 D2_1         # only the selected scenarios
-    python src/sdof_tasnif.py D1 --limit 5    # trial run: first 5 hours of each scenario
+    python src/sdof_classify.py                 # all scenarios in SCENARIOS
+    python src/sdof_classify.py D1 D2_1         # only the selected scenarios
+    python src/sdof_classify.py D1 --limit 5    # trial run: first 5 hours of each scenario
 
 Output:  SDOF/<scenario>.csv   (D1.csv, D2_1.csv, ..., D5.csv)
 

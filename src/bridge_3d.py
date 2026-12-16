@@ -1,7 +1,7 @@
 """
 ENG401 - Phase 2: 3D visualization of the undamaged mode shapes of the Rt345 bridge
 
-Usage :  python src/kopru_3b.py
+Usage :  python src/bridge_3d.py
 Output:  2.Aşama/bridge_modes_3d.html  (opens in a browser, single page)
 
 Data sources:
@@ -24,7 +24,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 MODE_FOLDER = PROJECT / "2.Aşama" / "Hasarsız Modlar_son" / "Hasarsız Modlar_son"
 RT345_H5 = PROJECT / "dataset" / "Rt345Bridge.h5.v2" / "Rt345Bridge.h5"
 OUTPUT = PROJECT / "2.Aşama" / "bridge_modes_3d.html"
-TEMPLATE = Path(__file__).with_name("kopru_3b_sablon.html")
+TEMPLATE = Path(__file__).with_name("bridge_3d_template.html")
 
 SENSORS = [f"A{i:02d}" for i in range(1, 31)]
 
