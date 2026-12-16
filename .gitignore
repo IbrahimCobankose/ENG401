@@ -25,10 +25,9 @@ Rt345Bridge.h5/
 SDOF/
 *.zip
 
-# 2. aşama: yalnızca üretilen 3B görselleştirme repoda;
-# mod şekli dosyaları ve danışmana ait model/görseller repoya eklenmiyor
-2.Aşama/*
-!2.Aşama/bridge_modes_3d.html
+# 2. aşama: hiçbiri repoya eklenmiyor (mod şekli dosyaları, danışmana ait model/görseller ve mod şekillerini
+# içeren şifresiz 3B sayfa); mod şekilleri şifreli docs/index.html içinde
+2.Aşama/
 
 # 3. aşama: hiçbiri repoya eklenmiyor (inşaatçıların dosyaları, notlar, ses kayıtları ve şifresiz sayfa);
 # sayfanın şifreli kopyası docs/index.html olarak yayınlanır (src/encrypt_page.mjs)

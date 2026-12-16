@@ -73,8 +73,9 @@ python src/bridge_3d.py
 
 Reads the mode shape files (`2.Aşama/Hasarsız Modlar_son/…`, not included in this repository) and the
 sensor positions from the Route 345 dataset, and writes `2.Aşama/bridge_modes_3d.html`.
-A generated copy of this page is included in the repository and can be opened directly in a browser
-(an internet connection is needed to load three.js).
+The page can be opened directly in a browser (an internet connection is needed to load three.js). It is not
+included in the repository because it embeds the mode shape values; the same mode shapes are part of the
+password protected phase 3 page (`docs/index.html`).
 
 ### Modal results page (phase 3)
 
@@ -138,7 +139,6 @@ src/
 ├── modal_page_template.html   page template
 ├── encrypt_page.mjs           password protected copy for GitHub Pages (Node.js)
 └── report_figures.py              Figures 1–3 and 6 of the interim report
-2.Aşama/bridge_modes_3d.html generated 3D visualization
 docs/index.html              published page (encrypted)
 ENG401_Ara_Rapor_Bilgisayar_Muhendisligi.docx   interim report
 requirements.txt
