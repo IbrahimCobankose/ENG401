@@ -1,6 +1,6 @@
-// ENG401 - password protected copy of the phase 3 page for GitHub Pages
+// ENG401 - password protected copy of the phase 4 page for GitHub Pages
 //
-// Usage :  python src/modal_page.py          (writes 3.Aşama/modal_page.html)
+// Usage :  python src/modal_page.py          (writes 4.Aşama/modal_page.html)
 //          node src/encrypt_page.mjs         (asks for the password, writes docs/index.html)
 // The password can also be given in the PAGE_PASSWORD environment variable; it is never written to a file.
 //
@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import readline from "node:readline";
 
 const PROJECT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SOURCE = join(PROJECT, "3.Aşama", "modal_page.html");
+const SOURCE = join(PROJECT, "4.Aşama", "modal_page.html");
 const TARGET = join(PROJECT, "docs", "index.html");
 const ITERATIONS = 600000;
 

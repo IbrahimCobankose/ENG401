@@ -75,19 +75,25 @@ Reads the mode shape files (`2.Aşama/Hasarsız Modlar_son/…`, not included in
 sensor positions from the Route 345 dataset, and writes `2.Aşama/bridge_modes_3d.html`.
 The page can be opened directly in a browser (an internet connection is needed to load three.js). It is not
 included in the repository because it embeds the mode shape values; the same mode shapes are part of the
-password protected phase 3 page (`docs/index.html`).
+password protected phase 4 page (`docs/index.html`).
 
-### Modal results page (phase 3)
+### Modal results page (phase 4)
 
 ```bash
 python src/modal_page.py
 ```
 
-Writes `3.Aşama/modal_page.html`, a single page (Turkish / English interface, switched with TR / EN) built from the files of the Civil Engineering team
+Writes `4.Aşama/modal_page.html` (the final phase 3 page, `3.Aşama/modal_page.html`, is not changed), a single page (Turkish / English interface, switched with TR / EN) built from the files of the Civil Engineering team
 (`2.Aşama/…`, `3.Aşama/…`, not included in this repository) and the sensor positions of the Route 345 dataset:
 
-- **3B Köprü:** the mode shapes of Baseline 1–2 and Damage 1–6 (every test, modes 1–8, y and z together) at the sensor
-  positions, with the frequency of the selected mode taken from the MAC table.
+- **3B Köprü**, with four views:
+  - *Mod şekli:* the mode shapes of Baseline 1–2 and Damage 1–6 (every test, modes 1–8, y and z together) at the sensor
+    positions, with the frequency of the selected mode taken from the MAC table.
+  - *Saydam model, Yapısal bileşenler, Teknik çizim:* the structure of the north span as a transparent model (selected
+    mode, damage location and removed bolts), an exploded view with a component list, and a dimensioned drawing.
+    Dimensions and damage locations are from the paper of the data set (Whelan, Gangone & Janoyan 2025, *J. Bridge Eng.*
+    30(7), 04725001, Figs. 2, 3 and 5); values that are not in the paper are marked "temsili" (representative).
+    Each view can be saved as a PNG; the drawing also has a white background for reports.
 - **MAC tabloları:** for each state and direction the matched modes, test frequencies and MAC values between tests, the
   mean, standard deviation (n−1) and coefficient of variation of each mode's test frequencies, a frequency scatter, a MAC
   graph, an overview of all states, a comparison of the frequencies of two states on a shared axis (no mode
@@ -106,12 +112,12 @@ python src/modal_page.py
 node src/encrypt_page.mjs
 ```
 
-The second command asks for a password (at least 10 characters; or set `PAGE_PASSWORD`) and writes `docs/index.html`:
+The second command encrypts the phase 4 page (`4.Aşama/modal_page.html`). It asks for a password (at least 10 characters; or set `PAGE_PASSWORD`) and writes `docs/index.html`:
 a login form plus the page encrypted with AES-256-GCM (key from PBKDF2-SHA256, 600 000 iterations). The data cannot be
 read from the published file without the password; the password is not stored anywhere. Commit `docs/index.html` and
 enable GitHub Pages with *Settings → Pages → Deploy from a branch → main / docs*. The page only opens over https
 (or localhost), because the browser's Web Crypto API is not available elsewhere. The unencrypted page
-(`3.Aşama/modal_page.html`) is not committed.
+(`4.Aşama/modal_page.html`) is not committed.
 
 ### Report figures
 
@@ -135,7 +141,7 @@ src/
 ├── sdof_classify.py           SDOF classification
 ├── bridge_3d.py              builds the 3D visualization page
 ├── bridge_3d_template.html     page template (three.js)
-├── modal_page.py              builds the phase 3 modal results page
+├── modal_page.py              builds the phase 4 modal results page
 ├── modal_page_template.html   page template
 ├── encrypt_page.mjs           password protected copy for GitHub Pages (Node.js)
 └── report_figures.py              Figures 1–3 and 6 of the interim report

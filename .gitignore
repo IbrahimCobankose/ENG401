@@ -33,5 +33,8 @@ SDOF/
 # sayfanın şifreli kopyası docs/index.html olarak yayınlanır (src/encrypt_page.mjs)
 3.Aşama/
 
+# 4. aşama: inşaatçıların analiz dosyası (RT345_Test3_Haric_Analiz.xlsx) ve şifresiz sayfa kopyası; repoya eklenmiyor
+4.Aşama/
+
 # Rapor şekilleri: src/report_figures.py ile yeniden üretilir
 figures/

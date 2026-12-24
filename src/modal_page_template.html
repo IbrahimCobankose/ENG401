@@ -97,8 +97,24 @@
   .menu[open] > summary { border-color: var(--accent); }
   .menu .pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 6; display: grid; gap: 7px; padding: 10px 12px; min-width: 200px;
     background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / .15); }
-  #scene { position: relative; height: max(440px, calc(100vh - 210px)); overflow: hidden; border-radius: 0 0 8px 8px; }
-  #scene canvas { display: block; }
+  .scene { position: relative; height: max(440px, calc(100vh - 210px)); overflow: hidden; border-radius: 0 0 8px 8px; }
+  .scene canvas { display: block; }
+  /* comparison: two bridges side by side, each with its own state / test */
+  .panes.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .panes.split > .pane + .pane { border-left: 1px solid var(--line); }
+  .panes.split .scene { height: max(420px, calc(100vh - 262px)); border-radius: 0; }
+  .panes.split > .pane:first-child .scene { border-bottom-left-radius: 8px; }
+  .panes.split > .pane:last-child .scene { border-bottom-right-radius: 8px; }
+  .pane-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+  .pane-head .freq { flex-basis: 100%; }
+  .pane-tag { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%;
+    font-size: 11px; font-weight: 700; background: var(--accent); color: var(--accent-ink); }
+  .pane-tag.b { background: var(--cmp); color: #fff; }
+  @media (max-width: 900px) {
+    .panes.split { grid-template-columns: 1fr; }
+    .panes.split > .pane + .pane { border-left: none; border-top: 1px solid var(--line); }
+    .panes.split .scene { height: 380px; }
+  }
   .legend { position: absolute; right: 10px; top: 8px; width: 172px; font-size: 11px; color: var(--muted); pointer-events: none;
     background: color-mix(in srgb, var(--panel) 85%, transparent); padding: 6px 8px; border-radius: 6px; }
   .colorbar { height: 7px; border-radius: 4px; border: 1px solid var(--line); }
@@ -191,8 +207,39 @@
     .lang { margin-left: auto; }
     .stepper select { min-width: 0; }
     .menu .pop { left: 0; right: auto; }
-    #scene { height: 460px; }
+    .scene { height: 460px; }
   }
+
+  /* ---------- bridge structure views: X-ray, exploded, drawing ---------- */
+  .vhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .vhead .title { margin-right: auto; min-width: 0; flex: 1 1 320px; } .vhead .sub { margin: 0; } .vhead button:empty { display: none; }
+  #sceneXr { background: radial-gradient(circle at 50% 45%, #0d2a45, #050c16 75%); } #sceneXr .msg { color: #9cc7ea; }
+  #sceneXr, #sceneEx { height: max(460px, calc(100vh - 240px)); border-radius: 0; }
+  .xr-lbl { font-size: 11px; color: #a9d4f5; white-space: nowrap; pointer-events: none; text-shadow: 0 0 4px #050c16, 0 0 4px #050c16; }
+  .xr-legend { position: absolute; left: 12px; bottom: 10px; display: grid; gap: 3px; font-size: 11px; color: #a9d4f5; pointer-events: none; }
+  .xr-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; vertical-align: -1px; }
+  .xr-legend i.ln { height: 0; border-radius: 0; border-top: 2px dashed #dbe8f5; vertical-align: 3px; }
+  .xr-lbl.end { font-weight: 600; color: #d8f0ff; } .xr-lbl.off { color: #c3c9d1; }
+  .xr-dmg { max-width: 230px; padding: 3px 8px; border-radius: 5px; background: rgb(120 16 16 / .88); color: #fff; font-size: 11px; font-weight: 600; line-height: 1.3; pointer-events: none; }
+  .xr-dmg.old { background: rgb(70 40 40 / .8); color: #f3d3d0; font-weight: 400; }
+  .pno { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 700; }
+  .ex-lbl { display: flex; align-items: center; gap: 6px; padding-left: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; color: var(--ink); }
+  .parts { padding: 10px 14px 12px; border-top: 1px solid var(--line); }
+  #partsTable tr[data-part] { cursor: pointer; } #partsTable tr.hot td { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  #partsTable { width: 100%; } #partsTable td, #partsTable th { text-align: left; }
+  .sheet { overflow: auto; border-radius: 0 0 8px 8px; background: var(--s-bg);
+    --s-bg: #14467f; --s-ink: #eaf3ff; --s-fill: #ffffff; --s-mode: #ffd54d; --s-dmg: #ff8a7a; --s-dmgt: #ffb3a8; }
+  .sheet.paper { --s-bg: #ffffff; --s-ink: #1b2f45; --s-fill: #1b4f8a; --s-mode: #c05f00; --s-dmg: #c62828; --s-dmgt: #b71c1c; }
+  .sheet svg { display: block; width: 100%; height: auto; min-width: 900px; fill: none; stroke: var(--s-ink); stroke-width: 1.2; }
+  .sheet text { fill: var(--s-ink); stroke: none; font: 12px ui-monospace, Consolas, monospace; }
+  .sheet text.s { font-size: 11.5px; } .sheet text.b { font-weight: 700; font-size: 13px; } .sheet text.h { font-weight: 700; font-size: 15px; letter-spacing: .06em; } .sheet text.t { font-weight: 700; font-size: 18px; letter-spacing: .06em; }
+  .sheet .gr { stroke: var(--s-fill); stroke-opacity: .06; stroke-width: 1; } .sheet .o { stroke-width: 1.8; } .sheet .f { fill: var(--s-ink); stroke-width: .6; }
+  .sheet .c1 { fill: var(--s-fill); fill-opacity: .1; } .sheet .c2 { fill: var(--s-fill); fill-opacity: .28; } .sheet .h1 { stroke-opacity: .55; stroke-width: 1; }
+  .sheet .d { stroke-width: .9; } .sheet .e { stroke-width: .7; stroke-opacity: .5; }
+  .sheet .sn { fill: var(--s-mode); stroke: var(--s-bg); stroke-width: 1; } .sheet .sn.off { fill: var(--s-bg); stroke: var(--s-mode); }
+  .sheet .m { stroke: var(--s-mode); stroke-width: 1.9; } .sheet .mf { fill: var(--s-mode); fill-opacity: .18; stroke: none; }
+  .sheet .dm { stroke: var(--s-dmg); stroke-width: 2.4; } .sheet text.dmt { fill: var(--s-dmgt); font-weight: 700; }
+  @media (max-width: 800px) { .ex-lbl .pn { display: none; } }
 </style>
 </head>
 <body>
@@ -208,10 +255,12 @@
 </header>
 
 <div class="toolbar">
-  <div class="field"><span class="caption" data-i="state"></span>
+  <div class="field" data-for="bridge xray explode blueprint"><span class="caption" data-i="view"></span>
+    <span class="segmented" id="bridgeViews"><button data-v="bridge" data-i="subBridge"></button><button data-v="xray" data-i="subXray"></button><button data-v="explode" data-i="subExplode"></button><button data-v="blueprint" data-i="subBlueprint"></button></span></div>
+  <div class="field" data-for="bridge xray blueprint mac data"><span class="caption" data-i="state"></span>
     <span class="stepper"><button id="prevState" data-ia="prevState">◀</button><select id="stateSel" data-ia="state"></select><button id="nextState" data-ia="nextState">▶</button></span></div>
-  <div class="field" data-for="bridge"><span class="caption">Test</span><span class="segmented" id="testButtons"></span></div>
-  <div class="field" data-for="bridge"><span class="caption" data-i="mode"></span><span class="segmented" id="modeButtons"></span></div>
+  <div class="field" data-for="bridge xray blueprint"><span class="caption">Test</span><span class="segmented" id="testButtons"></span></div>
+  <div class="field" data-for="bridge xray blueprint"><span class="caption" data-i="mode"></span><span class="segmented" id="modeButtons"></span></div>
   <div class="field" data-for="mac data"><span class="caption" data-i="direction"></span>
     <span class="segmented" id="dirButtons"><button data-d="y" data-i="dirY"></button><button data-d="z" data-i="dirZ"></button></span></div>
   <div class="field" data-for="mac"><span class="caption" data-i="view"></span>
@@ -229,6 +278,9 @@
         <div class="field"><span class="caption" data-i="scale"></span>
           <input type="range" id="scale" min="0" max="3" step="0.1" value="1.2" data-ia="scale"><output id="scaleOut"></output>
           <span class="info" tabindex="0">i<span class="tooltip" data-ih="scaleTip"></span></span></div>
+        <button id="compareBridges" aria-pressed="false" data-i="compareBridges"></button>
+        <label class="check" id="linkWrap" hidden><input type="checkbox" id="linkModes" checked> <span data-i="linkModes"></span>
+          <span class="info" tabindex="0">i<span class="tooltip" data-ih="linkTip"></span></span></label>
         <button id="animate" aria-pressed="false" data-i="animation"></button>
         <details class="menu" id="layersMenu"><summary data-i="layers"></summary>
           <div class="pop">
@@ -240,7 +292,11 @@
           </div>
         </details>
       </div>
-      <div id="scene">
+      <div class="panes" id="panes">
+      <div class="pane">
+      <div class="pane-head" id="paneHeadA" hidden><span class="pane-tag">1</span><select id="paneSelA" data-ia="state"></select>
+        <span class="caption">Test</span><span class="segmented" id="paneTestA"></span><div class="freq" id="paneFreqA"></div></div>
+      <div id="scene" class="scene">
         <div class="legend">
           <div class="colorbar zbar"></div>
           <div class="colorbar-text"><span>z −</span><span>0</span><span>z +</span></div>
@@ -250,8 +306,42 @@
         </div>
         <div class="msg" id="msgBridge" data-i="loading3d"></div>
       </div>
+      </div>
+      <div class="pane" id="paneB" hidden>
+      <div class="pane-head"><span class="pane-tag b">2</span><select id="paneSelB" data-ia="state"></select>
+        <span class="caption">Test</span><span class="segmented" id="paneTestB"></span>
+        <span class="caption" data-i="mode" id="paneModeCap"></span><span class="segmented" id="paneModeB"></span><div class="freq" id="paneFreqB"></div></div>
+      <div id="sceneB" class="scene"><div class="msg" id="msgBridgeB" data-i="loading3d"></div></div>
+      </div>
+      </div>
     </section>
   </div>
+
+  <!-- ===================== bridge structure: X-ray, exploded, drawing ===================== -->
+  <div id="view-xray" role="tabpanel" hidden><section class="viewer">
+    <div class="vhead"><div class="title"><h2 id="xrHead"></h2><div class="freq" id="xrFreq"></div><div class="sub" data-i="xrSub"></div></div>
+      <div class="field"><span class="caption" data-i="scale"></span><input type="range" id="xrScale" min="0" max="2" step="0.1" value="0.6" data-ia="scale"><output id="xrScaleOut"></output></div>
+      <span class="segmented" id="xrCams" role="group" data-ia="view"><button data-c="persp" data-i="camPersp"></button><button data-c="plan" data-i="camPlan"></button><button data-c="side" data-i="camSide"></button><button data-c="section" data-i="camSection"></button></span>
+      <button id="xrZoom"></button><button id="xrPlay" aria-pressed="false" data-i="animation"></button>
+      <details class="menu"><summary data-i="layers"></summary><div class="pop">
+        <label class="check"><input type="checkbox" id="xrLabels" checked> <span data-i="xrLabels"></span></label>
+        <label class="check"><input type="checkbox" id="xrNames"> <span data-i="sensorNames"></span></label>
+        <label class="check"><input type="checkbox" id="xrRest" checked> <span data-i="restPos"></span></label>
+        <label class="check"><input type="checkbox" id="xrConcrete" checked> <span data-i="xrConcrete"></span></label>
+        <label class="check"><input type="checkbox" id="xrRebar" checked> <span data-i="pRebar"></span></label></div></details>
+      <button id="xrPng" data-i="savePng"></button></div>
+    <div id="sceneXr" class="scene"><div class="xr-legend"><span><i style="background:#ff9a3c"></i><span data-i="xrUp"></span></span><span><i style="background:#3dffb5"></i><span data-i="xrDown"></span></span><span><i class="ln"></i><span data-i="legRest"></span></span></div><div class="msg" id="msgXr" data-i="loading3d"></div></div>
+  </section></div>
+  <div id="view-explode" role="tabpanel" hidden><section class="viewer">
+    <div class="vhead"><div class="title"><h2 data-i="exTitle"></h2><div class="sub" data-i="exSub"></div></div>
+      <div class="field"><span class="caption" data-i="exAmount"></span><input type="range" id="exRange" min="0" max="100" value="100" data-ia="exAmount"><output id="exOut"></output></div><button id="exToggle"></button><button id="exPng" data-i="savePng"></button></div>
+    <div id="sceneEx" class="scene"><div class="msg" id="msgEx" data-i="loading3d"></div></div>
+    <div class="parts scroll"><table id="partsTable"></table></div>
+  </section></div>
+  <div id="view-blueprint" role="tabpanel" hidden><section class="viewer">
+    <div class="vhead"><div class="title"><h2 id="bpHead"></h2><div class="freq" id="bpFreq"></div><div class="sub" data-i="bpSub"></div></div>
+      <label class="check"><input type="checkbox" id="bpPaper"> <span data-i="bpPaper"></span></label><button id="bpPng" data-i="savePng"></button></div><div id="bpSheet" class="sheet"></div>
+  </section></div>
 
   <!-- ===================== MAC tables ===================== -->
   <div id="view-mac" role="tabpanel" hidden>
@@ -386,6 +476,8 @@ const I18N = {
     scale: "Ölçek", animation: "Animasyon", layers: "Katmanlar", restPos: "Durağan konum", sensorNames: "Sensör adları",
     arrows: "y / z okları ve değerleri", dims: "Ölçüler ve eksenler", showFull: "Tam değerleri göster",
     legRest: "durağan konum", legY: "y oku (enine)", legZ: "z oku (düşey)",
+    compareBridges: "Karşılaştır", linkModes: "Aynı mod numarası", bridgePair: (a, b) => `${a} ile ${b}`,
+    linkTip: "İşaretliyken iki köprüde de araç çubuğunda seçilen mod gösterilir. Mod numaraları her durumun kendi içinde verilmiştir; farklı durumlarda aynı numara aynı fiziksel mod olmayabilir. İşareti kaldırırsanız sağdaki köprünün modunu ayrıca seçebilirsiniz.<br><br>Ölçek, animasyon, katmanlar ve kamera açısı iki köprüde ortaktır.",
     loading3d: "3B görünüm yükleniyor… (three.js kütüphanesi internetten yüklenir)",
     failed3d: "3B görünüm yüklenemedi: three.js kütüphanesi için internet bağlantısı gerekir. MAC tabloları bağlantısız çalışır.",
     scaleTip: "Mod şekli değerleri ±1 içinde <b>görelidir</b>: en çok hareket eden nokta 1, diğerleri ona oranlıdır. Gerçek yer değiştirme (mm) mod şeklinde yoktur.<br><br>Ölçek, <b>1 değerinin ekranda kaç metre çizileceğini</b> belirler. Örneğin 1.2 m'de z = −0.5 olan sensör, durağan konumunun 0.6 m altında çizilir. Görselleştirme ölçeğidir; y ve z'ye aynı ölçek uygulanır.",
@@ -439,13 +531,14 @@ const I18N = {
     notesTitle: "Veri ve notlar", noteWord: "Not",
     notes: [
       "<b>Kaynak:</b> İnşaat Mühendisliği ekibinin, tasnif edilen Rt345 verisinin modal analizinden hazırladığı dosyalar. Mod şekilleri: Baseline 1–2 için <i>Hasarsız Modlar_son</i>, Hasar 1–6 için <i>Hasarlı Modes Reel sayı</i> (her test ve yön için 30 sensör × 8 mod). MAC tabloları: <i>baseline_macdegerleri_y/z.xlsx</i> ve <i>Damage1–6_Capraz_MAC_Y/Z.xlsx</i>. Bu değerler verildiği gibi gösterilir.",
-      "<b>Sensör konumları</b> ve tüm uzunluklar, <b>Rt345Bridge.h5</b> dosyasındaki A01–A30 'position' özniteliklerinden alınmıştır; mod şekli dosyalarında konum yoktur. Yalnızca sensörlerin kapladığı alan çizilir; mesnetler, açıklık ve kesitler gösterilmez.",
+      "<b>Sensör konumları</b> ve tüm uzunluklar, <b>Rt345Bridge.h5</b> dosyasındaki A01–A30 'position' özniteliklerinden alınmıştır; mod şekli dosyalarında konum yoktur. Mod şekli görünümünde yalnızca sensörlerin kapladığı alan çizilir.",
       "Mod şekli dosyalarında i. satır A<i>i</i> sensörü olarak okunur. y ve z dosyalarında aynı numaralı mod aynı mod kabul edilir. Mod şeklinin işareti (+/−) keyfidir; değerler ±1'e ölçeklidir, gerçek genlik ve y/z oranı yoktur.",
       "3B Köprü sekmesindeki <b>frekanslar</b>, MAC tablosunda seçili durum ve testin aynı numaralı mod satırından alınır (mod şekli dosyalarındaki sütun sırası ile MAC tablosundaki mod sırası aynı kabul edilmiştir).",
       "MAC(φ<sub>i</sub>, φ<sub>j</sub>) = |φ<sub>i</sub><sup>H</sup>φ<sub>j</sub>|² / ((φ<sub>i</sub><sup>H</sup>φ<sub>i</sub>)(φ<sub>j</sub><sup>H</sup>φ<sub>j</sub>)): 1 iki mod şeklinin biçim olarak aynı, 0 ilgisiz olduğunu gösterir. Her MAC değeri <b>aynı</b> durumun iki testindeki aynı eşleştirilmiş modu karşılaştırır (ör. MAC 1–2 = Test 1 ile Test 2); hasarsız referansla karşılaştırma bu tablolarda yoktur.",
       "Mod numaraları her durumun kendi içinde eşleştirilmiştir; aynı numaranın farklı durumlarda aynı fiziksel modu gösterip göstermediği belirtilmemiştir. Bu yüzden farklı durumların aynı numaralı modları doğrudan karşılaştırılmamalıdır.",
       "<b>Ortalama, standart sapma ve CV</b> bu sayfada, her modun kendi test frekanslarından hesaplanır (örnek standart sapma, n−1). Farklı modlar, yönler ve durumlar birlikte hesaplanmaz; hiçbir değer ayıklanmaz. CV %5 eşiği yalnızca görsel bir işarettir.",
       "MAC sütunlarının sırası her dosyada aynı değildir; sütunlar adlarına göre okunup 1–2, 1–3, (1–4,) 2–3, (2–4, 3–4) sırasıyla gösterilir. Hasar 6'da dört test olduğu için 1–4, 2–4 ve 3–4 çiftleri de vardır.",
+      "3B Köprü'deki <b>Karşılaştır</b> düğmesi iki durumun (ör. Baseline 1 ve Hasar 3) seçilen test ve modlarındaki mod şekillerini yan yana, aynı ölçek ve kamera açısıyla gösterir; modları eşleştirmez, fark hesaplamaz.",
       "<b>Karşılaştırma</b> görünümü iki durumun verilen frekanslarını ve bunlardan hesaplanan ortalama ± std değerlerini yan yana gösterir; modları eşleştirmez ve durumlar arası MAC hesaplamaz.",
       "Veri yükle sekmesinde değiştirilen MAC tabloları durum listesinde \"•\" ile ve tablo başlığında belirtilir; bu değişiklikler yalnızca bu tarayıcıda saklanır.",
       "3B görünümler three.js (r160), xlsx okuma SheetJS kütüphanesini internetten yükler. Tablolar ve CSV yükleme bağlantısız çalışır.",
@@ -466,6 +559,8 @@ const I18N = {
     scale: "Scaling", animation: "Animation", layers: "Layers", restPos: "Rest position", sensorNames: "Sensor names",
     arrows: "y / z arrows and values", dims: "Dimensions and axes", showFull: "Show full values",
     legRest: "rest position", legY: "y arrow (lateral)", legZ: "z arrow (vertical)",
+    compareBridges: "Compare", linkModes: "Same mode number", bridgePair: (a, b) => `${a} vs ${b}`,
+    linkTip: "When ticked, both bridges show the mode selected in the toolbar. Mode numbers are given within each state; the same number in different states may not be the same physical mode. Untick it to select the mode of the right-hand bridge separately.<br><br>Scaling, animation, layers and camera angle are shared by both bridges.",
     loading3d: "Loading the 3D view… (the three.js library is loaded from the internet)",
     failed3d: "The 3D view could not be loaded: the three.js library needs an internet connection. The MAC tables work offline.",
     scaleTip: "Mode shape values are <b>relative</b> within ±1: the point that moves most is 1, the others are proportional to it. The actual displacement (mm) is not part of a mode shape.<br><br>Scaling sets <b>how many metres a value of 1 is drawn on screen</b>. For example, at 1.2 m a sensor with z = −0.5 is drawn 0.6 m below its rest position. It is a visualization scale; the same scale is applied to y and z.",
@@ -519,13 +614,14 @@ const I18N = {
     notesTitle: "Data and notes", noteWord: "Note",
     notes: [
       "<b>Source:</b> files prepared by the Civil Engineering team from the modal analysis of the classified Rt345 data. Mode shapes: <i>Hasarsız Modlar_son</i> for Baseline 1–2 and <i>Hasarlı Modes Reel sayı</i> for Damage 1–6 (30 sensors × 8 modes for every test and direction). MAC tables: <i>baseline_macdegerleri_y/z.xlsx</i> and <i>Damage1–6_Capraz_MAC_Y/Z.xlsx</i>. These values are shown as given.",
-      "<b>Sensor positions</b> and all lengths are taken from the 'position' attributes of A01–A30 in <b>Rt345Bridge.h5</b>; the mode shape files contain no positions. Only the area covered by the sensors is drawn; supports, span and cross-sections are not shown.",
+      "<b>Sensor positions</b> and all lengths are taken from the 'position' attributes of A01–A30 in <b>Rt345Bridge.h5</b>; the mode shape files contain no positions. The mode shape view draws only the area covered by the sensors.",
       "Row i of a mode shape file is read as sensor A<i>i</i>. Modes with the same number in the y and z files are taken as the same mode. The sign (+/−) of a mode shape is arbitrary; the values are scaled to ±1, the actual amplitude and the y/z ratio are not included.",
       "The <b>frequencies</b> in the 3D Bridge tab are taken from the mode row with the same number for the selected state and test in the MAC table (the column order of the mode shape files is assumed to be the mode order of the MAC table).",
       "MAC(φ<sub>i</sub>, φ<sub>j</sub>) = |φ<sub>i</sub><sup>H</sup>φ<sub>j</sub>|² / ((φ<sub>i</sub><sup>H</sup>φ<sub>i</sub>)(φ<sub>j</sub><sup>H</sup>φ<sub>j</sub>)): 1 means two mode shapes are identical in shape, 0 that they are unrelated. Each MAC value compares the same matched mode between two tests of the <b>same</b> state (e.g. MAC 1–2 = Test 1 vs Test 2); comparison with an undamaged reference is not part of these tables.",
       "Mode numbers are matched within each state; whether the same number denotes the same physical mode in different states is not stated. Modes with the same number in different states should therefore not be compared directly.",
       "The <b>mean, standard deviation and CV</b> are computed in this page from the test frequencies of each mode (sample standard deviation, n−1). Different modes, directions and states are not combined; no value is excluded. The 5 % CV threshold is only a visual cue.",
       "The MAC columns are not in the same order in every file; they are read by name and shown in the order 1–2, 1–3, (1–4,) 2–3, (2–4, 3–4). Damage 6 has four tests, hence the pairs 1–4, 2–4 and 3–4.",
+      "The <b>Compare</b> button in the 3D Bridge tab shows the mode shapes of two states (e.g. Baseline 1 and Damage 3) for the selected tests and modes side by side, with the same scaling and camera angle; it does not match modes or compute differences.",
       "The <b>Comparison</b> view shows the given frequencies of two states and the mean ± std computed from them side by side; it does not match modes and does not compute MAC between states.",
       "MAC tables changed in the Load data tab are marked with \"•\" in the state list and in the table title; the changes are kept only in this browser.",
       "The 3D views load three.js (r160) and xlsx reading loads SheetJS from the internet. The tables and CSV upload work offline.",
@@ -533,9 +629,50 @@ const I18N = {
   },
 };
 
+// texts of the bridge structure views
+Object.assign(I18N.tr, {
+  subBridge: "Mod şekli", subXray: "Saydam model", subExplode: "Yapısal bileşenler", subBlueprint: "Teknik çizim",
+  xrTitle: "Saydam model", xrSub: "Beton saydam; çelik kirişler, diyaframlar, bulonlar ve donatı görünür. Sensörün rengi düşey (z) hareketin yönünü, boyu büyüklüğünü gösterir. Kırmızı işaret, seçili durumdaki hasarın yeridir.",
+  camPersp: "Perspektif", camPlan: "Üst", camSide: "Yan", camSection: "Kesit", xrConcrete: "Beton ve asfalt", xrUp: "z + (yukarı)", xrDown: "z − (aşağı)", savePng: "PNG kaydet", bpPaper: "Beyaz zemin",
+  xrLabels: "Etiketler", xrZoomIn: "Hasara yaklaş", xrZoomOut: "Tüm köprü", noData: s => `${s}: veri yok`,
+  north: "Kuzey · kayar mesnet", south: "Güney · sabit mesnet", west: "batı", east: "doğu", girderAbbr: "K",
+  dmgText: { 1: "mesnet krikoyla yaklaşık 3 mm kaldırıldı", 2: "mesnet krikoyla yaklaşık 5 mm kaldırıldı", 3: "diyafram bağlantısında 6 bulonun alttaki 4'ü söküldü",
+    4: "aynı bağlantıda 6 bulonun tümü söküldü", 5: "açıklık ortası diyaframında 6 bulonun tümü söküldü", 6: "uç diyaframda 6 bulonun tümü söküldü" },
+  dmgOld: "onarılmadı",
+  exTitle: "Yapısal bileşenler · kuzey açıklığı", exSub: "Döndürmek için sürükleyin. Modelde veya tabloda bir bileşenin üzerine gelince öne çıkar; tıklayınca seçili kalır.",
+  exAmount: "Ayrılma", exJoin: "Birleştir", exSplit: "Bileşenlerine ayır", exNo: "No", exPart: "Bileşen", exQty: "Adet", exSize: "Ölçü", exSrc: "Kaynak",
+  pAsphalt: "Asfalt kaplama", pCurb: "Kenar betonu", pSlab: "Betonarme döşeme", pRebar: "Donatı", pGirder: "Çelik ana kirişler", pSensor: "İvmeölçerler (A01–A30)", pDia: "Diyaframlar", pBracket: "Bulonlu bağlantı köşebentleri", pBear: "Mesnetler",
+  sAsphalt: "63.5 mm", sCurb: "genişlik 1.04 m", sSlab: "190 mm · genişlik 10.0 m", sRebar: "#13; enine 229 mm, boyuna altta 229 / üstte 533 mm aralıkla · beton örtüsü temsili", sGirder: "2 kenar W840×210, 3 iç W840×226 · aralık 2.13 m · açıklık 13.716 m", sSensor: "kiriş gövdesinde, alttan 150 mm · aralık 1.96 m",
+  sDia: "12 × C380×50.4 (uçlar ve açıklık ortası), 2 × C200×17.1 (çeyrek noktalar; yüksekliği temsili)", sBracket: "L178×102×11.1 · her birinde 6 bulon", sBear: "kuzeyde 5 kayar (salınımlı), güneyde 5 sabit · eni temsili",
+  srcFig: n => `Whelan vd. 2025, Şekil ${n}`, srcText: "Whelan vd. 2025, metin", srcH5: "Rt345Bridge.h5",
+  bpTitle: "Teknik çizim", bpSub: "Ölçüler Whelan vd. 2025, Şekil 2, 3 ve 5'ten. Mod şekli sensörler arasında doğrusal ara değerle çizilir, mesnetlerde 0 kabul edilir.",
+  bpPlan: "KİRİŞ PLANI", bpElev: "BOYUNA KESİT", bpSec: "ENİNE KESİT", bpProf: "KİRİŞ PROFİLLERİ", bpMode: "DÜŞEY MOD ŞEKLİ (z)", bpInner: "iç kiriş (3)", bpOuter: "kenar kiriş (2)",
+  bpProject: "ROUTE 345 KÖPRÜSÜ · KUZEY AÇIKLIĞI", bpPlace: "Big Sucker Brook, Waddington, NY", bpUnits: "Ölçüler metre", bpNoDamage: "hasar yok", bpAsph: "asfalt 0.064", bpSlabT: "döşeme 0.19", bpNorth: "KUZEY · kayar", bpSouth: "GÜNEY · sabit",
+});
+Object.assign(I18N.en, {
+  subBridge: "Mode shape", subXray: "Transparent model", subExplode: "Structural components", subBlueprint: "Technical drawing",
+  xrTitle: "Transparent model", xrSub: "The concrete is transparent; the steel girders, diaphragms, bolts and rebar show through. The colour of a sensor shows the direction of its vertical (z) movement, the size its amount. The red mark is the damage location of the selected state.",
+  camPersp: "Perspective", camPlan: "Top", camSide: "Side", camSection: "Section", xrConcrete: "Concrete and asphalt", xrUp: "z + (up)", xrDown: "z − (down)", savePng: "Save PNG", bpPaper: "White background",
+  xrLabels: "Labels", xrZoomIn: "Zoom to damage", xrZoomOut: "Whole bridge", noData: s => `${s}: no data`,
+  north: "North · expansion bearing", south: "South · fixed bearing", west: "west", east: "east", girderAbbr: "S",
+  dmgText: { 1: "bearing raised about 3 mm with a jack", 2: "bearing raised about 5 mm with a jack", 3: "lower 4 of 6 bolts removed at the diaphragm connection",
+    4: "all 6 bolts removed at the same connection", 5: "all 6 bolts removed at a midspan diaphragm", 6: "all 6 bolts removed at an end diaphragm" },
+  dmgOld: "not repaired",
+  exTitle: "Structural components · north span", exSub: "Drag to rotate. Hover over a component in the model or the table to highlight it; click to keep it selected.",
+  exAmount: "Separation", exJoin: "Assemble", exSplit: "Separate", exNo: "No", exPart: "Component", exQty: "Qty", exSize: "Size", exSrc: "Source",
+  pAsphalt: "Bituminous overlay", pCurb: "Edge concrete", pSlab: "Reinforced concrete slab", pRebar: "Rebar", pGirder: "Steel stringers", pSensor: "Accelerometers (A01–A30)", pDia: "Diaphragms", pBracket: "Bolted connection angles", pBear: "Bearings",
+  sAsphalt: "63.5 mm", sCurb: "1.04 m wide", sSlab: "190 mm · 10.0 m wide", sRebar: "#13; transverse at 229 mm, longitudinal at 229 (bottom) / 533 mm (top) · concrete cover representative", sGirder: "2 exterior W840×210, 3 interior W840×226 · 2.13 m apart · span 13.716 m", sSensor: "on the stringer web, 150 mm from the bottom · 1.96 m apart",
+  sDia: "12 × C380×50.4 (ends and midspan), 2 × C200×17.1 (quarter points; height representative)", sBracket: "L178×102×11.1 · 6 bolts each", sBear: "5 expansion (rocker) at the north, 5 fixed at the south · width representative",
+  srcFig: n => `Whelan et al. 2025, Fig. ${n}`, srcText: "Whelan et al. 2025, text", srcH5: "Rt345Bridge.h5",
+  bpTitle: "Technical drawing", bpSub: "Dimensions from Whelan et al. 2025, Figs. 2, 3 and 5. The mode shape is linearly interpolated between the sensors and taken as 0 at the bearings.",
+  bpPlan: "FRAMING PLAN", bpElev: "LONGITUDINAL SECTION", bpSec: "CROSS SECTION", bpProf: "STRINGER PROFILES", bpMode: "VERTICAL MODE SHAPE (z)", bpInner: "interior (3)", bpOuter: "exterior (2)",
+  bpProject: "ROUTE 345 BRIDGE · NORTH SPAN", bpPlace: "Big Sucker Brook, Waddington, NY", bpUnits: "Dimensions in metres", bpNoDamage: "no damage", bpAsph: "asphalt 0.064", bpSlabT: "slab 0.19", bpNorth: "NORTH · expansion", bpSouth: "SOUTH · fixed",
+});
+
 const D = window.DATA, B = D.bridge;
 const ORIG = JSON.parse(JSON.stringify(D.states));   // MAC tables as provided: used to revert and to mark changed cells
-const state = { lang: "tr", tab: "bridge", s: 0, d: "z", full: false, macView: "table", test: 0, mode: 0, cmp: 1, version: 0 };
+const state = { lang: "tr", tab: "bridge", s: 0, d: "z", full: false, macView: "table", test: 0, mode: 0, cmp: 1, version: 0,
+  bcmp: false, cs: 2, ct: 0, cmode: 0, link: true };   // bcmp..link: side-by-side comparison in the 3D bridge
 const $ = id => document.getElementById(id);
 const esc = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -550,8 +687,8 @@ const cur = () => D.states[state.s].dirs[state.d];
 const UI = "rt345-modal-ui-v1";
 try { Object.assign(state, JSON.parse(localStorage.getItem(UI) || "{}"), { version: 0 }); } catch (_) {}
 function saveUi() {
-  const { lang, tab, s, d, full, macView, test, mode, cmp } = state;
-  try { localStorage.setItem(UI, JSON.stringify({ lang, tab, s, d, full, macView, test, mode, cmp })); } catch (_) {}
+  const { lang, tab, s, d, full, macView, test, mode, cmp, bcmp, cs, ct, cmode, link } = state;
+  try { localStorage.setItem(UI, JSON.stringify({ lang, tab, s, d, full, macView, test, mode, cmp, bcmp, cs, ct, cmode, link })); } catch (_) {}
 }
 
 // static texts: data-i = text, data-ih = html, data-ia = aria-label
@@ -561,8 +698,8 @@ function applyLang() {
   document.querySelectorAll("[data-i]").forEach(el => el.textContent = L(el.dataset.i));
   document.querySelectorAll("[data-ih]").forEach(el => el.innerHTML = L(el.dataset.ih));
   document.querySelectorAll("[data-ia]").forEach(el => el.setAttribute("aria-label", L(el.dataset.ia)));
-  $("stateSel").querySelectorAll("optgroup").forEach(g => g.label = L(g.dataset.k));
-  ["targetState", "compareSelA", "compareSel"].forEach(id => $(id).querySelectorAll("option").forEach(o => o.text = stateName(D.states[+o.value])));
+  document.querySelectorAll("#stateSel optgroup, #paneSelA optgroup, #paneSelB optgroup").forEach(g => g.label = L(g.dataset.k));
+  ["targetState", "compareSelA", "compareSel", "paneSelA", "paneSelB"].forEach(id => $(id).querySelectorAll("option").forEach(o => o.text = stateName(D.states[+o.value])));
   $("notes").innerHTML = L("notes").map(n => `<li>${n}</li>`).join("") +
     D.notes.map(n => `<li>${L("noteWord")}: ${esc(n[state.lang] || n.tr)}</li>`).join("");
   if (window.bridgeLang) window.bridgeLang();
@@ -600,16 +737,29 @@ function stats(row) {
 
 // ---------- toolbar ----------
 function buildToolbar() {
-  const sel = $("stateSel");
-  sel.append(...[["groupUndamaged", "undamaged"], ["groupDamaged", "damaged"]].map(([k, kind]) => {
+  const stateOptions = sel => sel.append(...[["groupUndamaged", "undamaged"], ["groupDamaged", "damaged"]].map(([k, kind]) => {
     const g = document.createElement("optgroup"); g.dataset.k = k;
     D.states.forEach((s, i) => { if (s.kind === kind) g.append(new Option(s.name, i)); });
     return g;
   }));
+  const sel = $("stateSel");
+  stateOptions(sel); stateOptions($("paneSelA")); stateOptions($("paneSelB"));
   sel.onchange = () => setState(+sel.value);
+  $("paneSelA").onchange = e => setState(+e.target.value);
+  $("paneSelB").onchange = e => { state.cs = +e.target.value; state.ct = Math.min(state.ct, B.states[state.cs].length - 1); render(); };
+  $("compareBridges").onclick = () => { state.bcmp = !state.bcmp; render(); };
+  $("linkModes").onchange = e => { state.link = e.target.checked; if (!state.link) state.cmode = state.mode; render(); };
+  $("paneModeB").append(...Array.from({ length: 8 }, (_, i) => {
+    const b = document.createElement("button"); b.textContent = i + 1; b.dataset.n = i;
+    b.onclick = () => { state.cmode = i; render(); }; return b;
+  }));
   $("prevState").onclick = () => setState((state.s + D.states.length - 1) % D.states.length);
   $("nextState").onclick = () => setState((state.s + 1) % D.states.length);
-  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {   // "3D Bridge" opens the last used of its views
+    if (b.dataset.tab !== "bridge") state.tab = b.dataset.tab; else if (!BRIDGE_VIEWS.includes(state.tab)) state.tab = bridgeView;
+    render();
+  });
+  $("bridgeViews").querySelectorAll("button").forEach(b => b.onclick = () => { state.tab = b.dataset.v; render(); });
   $("langButtons").querySelectorAll("button").forEach(b => b.onclick = () => { state.lang = b.dataset.lang; applyLang(); render(); });
   $("dirButtons").querySelectorAll("button").forEach(b => b.onclick = () => { state.d = b.dataset.d; render(); });
   $("macViewButtons").querySelectorAll("button").forEach(b => b.onclick = () => { state.macView = b.dataset.v; render(); });
@@ -620,7 +770,7 @@ function buildToolbar() {
     b.onclick = () => { state.mode = i; render(); }; return b;
   }));
   document.addEventListener("keydown", e => {   // ← → change the mode in the 3D bridge
-    if (state.tab !== "bridge" || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (!MODE_TABS.includes(state.tab) || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
     if (e.key === "ArrowRight") { state.mode = (state.mode + 1) % 8; render(); }
     if (e.key === "ArrowLeft") { state.mode = (state.mode + 7) % 8; render(); }
   });
@@ -629,9 +779,12 @@ function setState(i) { state.s = i; state.test = Math.min(state.test, B.states[i
 const press = (box, f) => $(box).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", f(b)));
 
 function renderToolbar() {
-  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === state.tab));
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === (BRIDGE_VIEWS.includes(state.tab) ? "bridge" : state.tab)));
+  if (BRIDGE_VIEWS.includes(state.tab)) bridgeView = state.tab;
+  press("bridgeViews", b => b.dataset.v === state.tab);
   document.querySelectorAll("[data-for]").forEach(el => el.hidden = !el.dataset.for.split(" ").includes(state.tab));
-  ["bridge", "mac", "data"].forEach(t => $("view-" + t).hidden = t !== state.tab);
+  $("testButtons").parentElement.hidden ||= state.bcmp && state.tab === "bridge";   // in the comparison each pane has its own test buttons
+  TABS.forEach(t => $("view-" + t).hidden = t !== state.tab);
   const sel = $("stateSel");
   [...sel.options].forEach(o => { const s = D.states[+o.value]; o.text = stateName(s) + (s.dirs.y.origin || s.dirs.z.origin ? " •" : ""); });
   sel.value = state.s;
@@ -648,13 +801,13 @@ function renderToolbar() {
   $("fullToggle").checked = state.full;
 }
 
-// frequency of the selected test for mode i, from the MAC table (same mode row, same test)
-function freqOf(d, i) {
-  const t = D.states[state.s].dirs[d], c = t.tests.indexOf(B.states[state.s][state.test].name);
+// frequency of test `test` of state `s` for mode i, from the MAC table (same mode row, same test)
+function freqOf(d, i, s, test) {
+  const t = D.states[s].dirs[d], c = t.tests.indexOf(B.states[s][test].name);
   return c >= 0 && t.freq[i] ? t.freq[i][c] : null;
 }
-function freqText(i, plain) {
-  const f = d => { const v = freqOf(d, i); return v == null ? "—" : (state.full ? v : v.toFixed(2)) + " Hz"; };
+function freqText(i, plain, s = state.s, test = state.test) {
+  const f = d => { const v = freqOf(d, i, s, test); return v == null ? "—" : (state.full ? v : v.toFixed(2)) + " Hz"; };
   return plain ? L("freqPlain", i + 1, f("y"), f("z")) : L("freqLine", f("y"), f("z"));
 }
 
@@ -817,10 +970,33 @@ $("compareChart").addEventListener("mousemove", e => {
 });
 $("compareChart").addEventListener("mouseleave", () => { const g = $("cmpGuide"); if (g) g.setAttribute("visibility", "hidden"); });
 
+const modeB = () => state.link ? state.mode : state.cmode;   // mode of the right-hand bridge in the comparison
 function renderBridgeHead() {
-  const S = D.states[state.s], T = B.states[state.s][state.test];
-  $("bridgeTitle").textContent = `${stateName(S)} · ${T.name} · ${L("modeWord")} ${state.mode + 1}`;
-  $("bridgeFreq").innerHTML = freqText(state.mode, false);
+  const S = D.states[state.s], T = B.states[state.s][state.test], on = state.bcmp;
+  $("compareBridges").setAttribute("aria-pressed", on);
+  $("linkWrap").hidden = !on; $("linkModes").checked = state.link;
+  $("panes").classList.toggle("split", on);
+  $("paneHeadA").hidden = $("paneB").hidden = !on;
+  $("bridgeFreq").hidden = on;
+  if (!on) {
+    $("bridgeTitle").textContent = `${stateName(S)} · ${T.name} · ${L("modeWord")} ${state.mode + 1}`;
+    $("bridgeFreq").innerHTML = freqText(state.mode, false);
+  } else {
+    $("bridgeTitle").textContent = L("bridgePair", stateName(S), stateName(D.states[state.cs]));
+    // pane heads: state, test and (when not linked) mode of each bridge, frequency of the shown mode
+    const head = (k, s, test, mode, onTest) => {
+      $("paneSel" + k).value = s;
+      $("paneTest" + k).innerHTML = B.states[s].map((t, i) => `<button data-n="${i}" title="${t.name}">${i + 1}</button>`).join("");
+      $("paneTest" + k).querySelectorAll("button").forEach(b => b.onclick = () => onTest(+b.dataset.n));
+      press("paneTest" + k, b => +b.dataset.n === test);
+      $("paneFreq" + k).innerHTML = `<b>${L("modeWord")} ${mode + 1}</b> · ` + freqText(mode, false, s, test);
+    };
+    head("A", state.s, state.test, state.mode, n => { state.test = n; render(); });
+    head("B", state.cs, state.ct, modeB(), n => { state.ct = n; render(); });
+    $("paneModeB").hidden = $("paneModeCap").hidden = state.link;
+    press("paneModeB", b => +b.dataset.n === state.cmode);
+    $("paneModeB").querySelectorAll("button").forEach((b, i) => b.title = freqText(i, true, state.cs, state.ct));
+  }
   if (window.bridgeUpdate) window.bridgeUpdate();
 }
 
@@ -829,6 +1005,7 @@ function render() {
   if (state.tab === "bridge") renderBridgeHead();
   if (state.tab === "mac") renderMac();
   if (state.tab === "data") renderEdit();
+  renderStructure();
   saveUi();
 }
 
@@ -840,7 +1017,7 @@ function showTip(text, x, y) {
   tip.style.left = Math.min(x + 12, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (y + 14) + "px";
 }
 document.addEventListener("mousemove", e => {
-  if (e.target.closest("#scene3d, #scene")) return;
+  if (e.target.closest("#scene3d, .scene")) return;
   const el = e.target.closest("[data-tip]");
   showTip(el && el.dataset.tip, e.clientX, e.clientY);
 });
@@ -1057,13 +1234,167 @@ $("applyFile").onclick = () => {
   setStatus("fileStatus", L("applied", upload.name, stateName(D.states[i]), dirName(d)) + (saved ? "" : L("noStore")), true);
 };
 
+// ==================== bridge structure (X-ray, exploded, drawing) ====================
+// Whelan, Gangone & Janoyan 2025, J. Bridge Eng. 30(7) 04725001, Figs. 2, 3, 5. Metres, h5 coordinates: X from the
+// north expansion bearing to the south, Y from the west stringer to the east, Z from the bottom of the exterior stringers.
+const TABS = ["bridge", "xray", "explode", "blueprint", "mac", "data"], MODE_TABS = ["bridge", "xray", "blueprint"], BRIDGE_VIEWS = ["bridge", "xray", "explode", "blueprint"];
+let bridgeView = "bridge";   // last used view of the 3D bridge tab
+const M = { L: 13.716, x0: -0.24, x1: 13.826, Y: [0, 2.13, 4.26, 6.39, 8.52], over: 0.74, crown: 0.0208, slab: 0.19, asphalt: 0.0635, curb: 1.04, fascia: 0.5,
+  W: [{ n: "W840×210", us: "W33×141", d: 0.846, bf: 0.292, tf: 0.0244, tw: 0.0154 }, { n: "W840×226", us: "W33×152", d: 0.851, bf: 0.294, tf: 0.0269, tw: 0.0161 }],
+  C380: { d: 0.381, bf: 0.0864, tf: 0.0165, tw: 0.0102, z: 0.36 }, C200: { d: 0.203, bf: 0.0574, tf: 0.0099, tw: 0.0056, z: 0.45 },
+  bear: 0.3, boltY: [0.067, 0.142], boltZ: [0.658, 0.575, 0.49], leg: 0.178 };
+const profile = g => M.W[g === 0 || g === 4 ? 0 : 1];
+const baseZ = Y => M.crown * (4.26 - Math.abs(Y - 4.26));              // bottom of a stringer (cross slope of the deck)
+const soffit = Y => M.W[0].d + baseZ(Y), slabTop = Y => soffit(Y) + M.slab, curbTop = soffit(-M.over) + M.fascia;
+// diaphragms: [X, bay (0 = stringers 1-2), section, direction of the flanges]
+const DIAS = [[0, 1], [M.L / 2, 1], [M.L, -1]].flatMap(([x, s]) => [0, 1, 2, 3].map(b => [x, b, "C380", s])).concat([[M.L / 4, 0, "C200", 1], [M.L * 3 / 4, 0, "C200", 1]]);
+// imposed damage: X, stringer index, side of the stringer (+1 east), number of bolt rows removed from the bottom
+const DAMAGE = { 1: { x: 0, g: 4 }, 2: { x: 0, g: 4 }, 3: { x: M.L / 2, g: 3, side: 1, rows: 2 }, 4: { x: M.L / 2, g: 3, side: 1, rows: 3 }, 5: { x: M.L / 2, g: 2, side: -1, rows: 3 }, 6: { x: 0, g: 2, side: -1, rows: 3 } };
+const damageOf = s => { const k = +(D.states[s].name.match(/^Damage (\d)/)?.[1] ?? 0); return !k ? [] : k === 6 ? [6, 5, 4] : k === 5 ? [5, 4] : [k]; };   // the current one first
+const dmgLabel = (k, i) => `${L("damage")} ${k}: ${i ? L("dmgOld") : L("dmgText")[k]}`;
+
+// interpolation weights of the sensors for a point of the span (0 at the bearings)
+const SX = [0, 1.96, 3.92, 5.88, 7.84, 9.8, 11.76, M.L];
+const AT = M.Y.map(Y => SX.map(X => B.sensors.findIndex(s => Math.abs(B.positions[s][0] - X) < 0.01 && Math.abs(B.positions[s][1] - Y) < 0.01)));
+function weights(X, Y) {
+  X = Math.min(M.L, Math.max(0, X)); Y = Math.min(8.52, Math.max(0, Y));
+  let i = 0, j = 0; while (i < SX.length - 2 && X > SX[i + 1]) i++; while (j < M.Y.length - 2 && Y > M.Y[j + 1]) j++;
+  const u = (X - SX[i]) / (SX[i + 1] - SX[i]), v = (Y - M.Y[j]) / (M.Y[j + 1] - M.Y[j]);
+  return [[AT[j][i], (1 - u) * (1 - v)], [AT[j][i + 1], u * (1 - v)], [AT[j + 1][i], (1 - u) * v], [AT[j + 1][i + 1], u * v]].filter(([k, w]) => k >= 0 && w > 1e-6);
+}
+const shapeAt = (f, X, Y) => weights(X, Y).reduce((a, [k, w]) => a + f[k] * w, 0);
+// selected mode; a sensor that is 0 in every mode and direction has no data and is placed between its neighbours
+const shapeCache = new Map();
+function shape() {
+  const T = B.states[state.s][state.test], key = [state.s, state.test, state.mode].join();
+  if (shapeCache.has(key)) return shapeCache.get(key);
+  const missing = B.sensors.map((_, i) => T.z.every(m => m[i] === 0) && T.y.every(m => m[i] === 0));
+  const fill = f => f.map((v, i) => { if (!missing[i]) return v; const row = AT.find(r => r.includes(i)), c = row.indexOf(i), at = k => k >= 0 ? f[k] : 0; return (at(row[c - 1]) + at(row[c + 1])) / 2; });
+  const r = { z: fill(T.z[state.mode]), y: fill(T.y[state.mode]), missing }; shapeCache.set(key, r); return r;
+}
+const viewHead = () => `${stateName(D.states[state.s])} · ${B.states[state.s][state.test].name} · ${L("modeWord")} ${state.mode + 1}`;
+
+function renderStructure() {
+  if (state.tab === "xray") { $("xrHead").textContent = `${L("xrTitle")} · ${viewHead()}`; $("xrFreq").innerHTML = freqText(state.mode, false); if (window.xrayUpdate) window.xrayUpdate(); }
+  if (state.tab === "explode") renderParts();
+  if (state.tab === "blueprint") { $("bpHead").textContent = `${L("bpTitle")} · ${viewHead()}`; $("bpFreq").innerHTML = freqText(state.mode, false); $("bpSheet").innerHTML = blueprint(); }
+}
+
+// ---------- exploded view: parts list ----------
+const PARTS = [["asphalt", "Asphalt", 1, () => L("srcFig", 2)], ["curb", "Curb", 2, () => L("srcFig", 2)], ["slab", "Slab", 1, () => L("srcFig", 2)], ["rebar", "Rebar", "—", () => L("srcFig", 2)], ["girder", "Girder", 5, () => L("srcFig", 2)],
+  ["sensor", "Sensor", 30, () => L("srcH5") + "; " + L("srcFig", 3)], ["dia", "Dia", 14, () => L("srcFig", 5)], ["bracket", "Bracket", 24, () => L("srcFig", 2)], ["bear", "Bear", 10, () => L("srcText")]];
+function renderParts() {
+  $("partsTable").innerHTML = `<thead><tr>${["exNo", "exPart", "exQty", "exSize", "exSrc"].map(k => `<th>${L(k)}</th>`).join("")}</tr></thead><tbody>` +
+    PARTS.map(([k, n, q, src], i) => `<tr data-part="${k}" tabindex="0"><td><span class="pno">${i + 1}</span></td><td>${L("p" + n)}</td><td>${q}</td><td>${L("s" + n)}</td><td>${src()}</td></tr>`).join("") + "</tbody>";
+  if (window.explodeLang) window.explodeLang();
+}
+
+// ---------- PNG export ----------
+function savePng(canvas, name) {
+  canvas.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name.replace(/ · /g, "_").replace(/ /g, "-") + ".png"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, "image/png");
+}
+// the drawing as an image: the ".sheet" rules of the page are copied into the SVG
+function sheetImage() {
+  const svg = $("bpSheet").firstElementChild.cloneNode(true), W = 1400, H = 936, k = 2, st = document.createElementNS("http://www.w3.org/2000/svg", "style");
+  const rules = [...document.styleSheets].flatMap(q => { try { return [...q.cssRules]; } catch (_) { return []; } }).filter(q => q.selectorText?.startsWith(".sheet"));
+  st.textContent = rules.map(q => q.cssText.replace(/\.sheet( svg)?(?=[ .,{])/g, "svg.sheet")).join("\n") + `svg.sheet{width:${W * k}px;height:${H * k}px;min-width:0;overflow:hidden;border-radius:0}`;
+  svg.setAttribute("xmlns", "http://www.w3.org/2000/svg"); svg.setAttribute("class", $("bpSheet").className); svg.setAttribute("width", W * k); svg.setAttribute("height", H * k); svg.prepend(st);
+  return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = W * k; c.height = H * k; const x = c.getContext("2d");
+    x.fillStyle = getComputedStyle($("bpSheet")).backgroundColor; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); ok(c); }; im.onerror = no;
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
+}
+$("bpPaper").onchange = e => $("bpSheet").classList.toggle("paper", e.target.checked);
+$("bpPng").onclick = () => sheetImage().then(c => savePng(c, `${L("bpTitle")} · ${viewHead()}`));
+
+// ---------- drawing ----------
+function blueprint() {
+  let s = ""; const n1 = v => (+v).toFixed(1);
+  const ln = (a, b, c, d, k = "") => s += `<line x1="${n1(a)}" y1="${n1(b)}" x2="${n1(c)}" y2="${n1(d)}" class="${k}"/>`;
+  const poly = (pts, k = "", open) => s += `<path d="M${pts.map(p => p.map(n1).join(" ")).join("L")}${open ? "" : "z"}" class="${k}"/>`;
+  const tx = (x, y, t, k = "s", a = "middle", r = 0) => s += `<text x="${n1(x)}" y="${n1(y)}" text-anchor="${a}" class="${k}"${r ? ` transform="rotate(${r} ${n1(x)} ${n1(y)})"` : ""}>${t}</text>`;
+  const tick = (x, y) => ln(x - 4, y + 4, x + 4, y - 4);
+  const dimH = (x1, x2, y, t, from) => { ln(x1, y, x2, y, "d"); [x1, x2].forEach(x => { tick(x, y); if (from) ln(x, from, x, y + 5, "e"); }); tx((x1 + x2) / 2, y - 5, t); };
+  const dimV = (y1, y2, x, t, from) => { ln(x, y1, x, y2, "d"); [y1, y2].forEach(y => { tick(x, y); if (from) ln(from, y, x - 5, y, "e"); }); tx(x - 6, (y1 + y2) / 2, t, "s", "middle", -90); };
+  const head = (x, y, n, t) => { s += `<circle cx="${x + 11}" cy="${y - 5}" r="11"/>`; tx(x + 11, y, n, "b"); tx(x + 30, y, t, "h", "start"); };
+  const K = i => L("girderAbbr") + (i + 1), F = shape(), dmg = damageOf(state.s);
+
+  // 1 framing plan (Figs. 3b and 5a): north on the left, east at the top
+  const k = 47, ox = 150, oy = 82, X = v => ox + v * k, Y = v => oy + (8.52 + M.over - v) * k;
+  head(60, 52, 1, L("bpPlan"));
+  poly([[X(M.x0), Y(9.26)], [X(M.x1), Y(9.26)], [X(M.x1), Y(-0.74)], [X(M.x0), Y(-0.74)]], "h1 c1");
+  M.Y.forEach((g, i) => { ln(X(M.x0), Y(g), X(M.x1), Y(g), "o"); tx(X(M.x1) + 12, Y(g) + 4, `${K(i)} ${profile(i).n}`, "s", "start"); });
+  DIAS.forEach(([x, b, c]) => { ln(X(x), Y(M.Y[b] + 0.12), X(x), Y(M.Y[b + 1] - 0.12), c === "C380" ? "o" : "h1"); if (x !== M.L) tx(X(x) + 13, Y(M.Y[b] + 1.06), c === "C380" ? "C380×50.4" : "C200×17.1", "s", "middle", -90); });
+  B.sensors.forEach((n, i) => { const p = B.positions[n]; s += `<circle cx="${n1(X(p[0]))}" cy="${n1(Y(p[1]))}" r="4.5" class="sn${F.missing[i] ? " off" : ""}"/>`; tx(X(p[0]) + 6, Y(p[1]) - 7, n, "s", "start"); });
+  dmg.forEach((q, i) => { const d = DAMAGE[q], cx = X(d.x), cy = Y(M.Y[d.g] + (d.side ?? 0) * 0.14); s += `<circle cx="${n1(cx)}" cy="${n1(cy)}" r="${i ? 8 : 11}" class="dm"/>`; tx(cx + 15, cy + 16, `${L("damage")} ${q}`, "s dmt", "start"); });
+  const yb = Y(-M.over);
+  for (let i = 0; i < 7; i++) dimH(X(SX[i]), X(SX[i + 1]), yb + 26, "1.96", yb + 4);
+  dimH(X(0), X(M.L), yb + 50, "13.716", yb + 4); tx(X(0), yb + 70, L("bpNorth"), "b", "start"); tx(X(M.L), yb + 70, L("bpSouth"), "b", "end");
+  for (let i = 0; i < 4; i++) dimV(Y(M.Y[i + 1]), Y(M.Y[i]), ox - 30, "2.13", ox - 14);
+  dimV(Y(9.26), Y(8.52), ox - 30, "0.74", ox - 14); dimV(Y(9.26), Y(-0.74), ox - 58, "10.00", ox - 14);
+
+  // 2 longitudinal section through the centre line (Fig. 2b)
+  const g3 = profile(2), zb = baseZ(4.26), ez = v => 772 - v * k; head(60, 690, 2, L("bpElev"));
+  const box = (x0, x1, z0, z1, c) => poly([[X(x0), ez(z0)], [X(x1), ez(z0)], [X(x1), ez(z1)], [X(x0), ez(z1)]], c);
+  box(M.x0, M.x1, slabTop(4.26), slabTop(4.26) + M.asphalt, "h1 c2"); box(M.x0, M.x1, soffit(4.26), slabTop(4.26), "o c1"); box(M.x0, M.x1, zb, zb + g3.d, "o");
+  ln(X(M.x0), ez(zb + g3.tf), X(M.x1), ez(zb + g3.tf), "h1"); ln(X(M.x0), ez(zb + g3.d - g3.tf), X(M.x1), ez(zb + g3.d - g3.tf), "h1");
+  [[0, 1], [M.L / 2, 1], [M.L, -1]].forEach(([x, d]) => poly([[M.C380.bf * d, M.C380.d], [0, M.C380.d], [0, 0], [M.C380.bf * d, 0]].map(([a, b]) => [X(x + a), ez(M.C380.z + b)]), "o", true));
+  B.sensors.slice(12, 18).forEach((n, i) => s += `<circle cx="${n1(X(B.positions[n][0]))}" cy="${n1(ez(B.positions[n][2]))}" r="3.4" class="sn${F.missing[12 + i] ? " off" : ""}"/>`);
+  [0, 1].forEach(e => poly(bearingRing(e).map(([a, b]) => [X((e ? M.L : 0) + a), ez(zb + b)]), "o c2"));
+  dimH(X(0), X(M.L), ez(zb - M.bear) + 30, "13.716", ez(zb - M.bear) + 5); tx(X(M.x1) + 12, ez(slabTop(4.26)) - 1, L("bpAsph"), "s", "start"); tx(X(M.x1) + 12, ez(soffit(4.26)) + 2, L("bpSlabT"), "s", "start"); tx(X(M.x1) + 12, ez(0.4), g3.n, "s", "start");
+
+  // 3 cross section (Fig. 2a), looking north: west is on the left
+  const q = 43, sx = 948, YY = v => sx + (v + M.over) * q, ZZ = v => 152 - (v - 0.9) * q; head(930, 52, 3, L("bpSec"));
+  const top = [0.3, 4.26, 8.22], all = [-M.over, 4.26, 9.26];
+  poly([...all.map(v => [YY(v), ZZ(soffit(v))]), [YY(9.26), ZZ(curbTop)], [YY(8.22), ZZ(curbTop)], [YY(8.22), ZZ(slabTop(8.22))], [YY(4.26), ZZ(slabTop(4.26))], [YY(0.3), ZZ(slabTop(0.3))], [YY(0.3), ZZ(curbTop)], [YY(-M.over), ZZ(curbTop)]], "o c1");
+  poly([...top.map(v => [YY(v), ZZ(slabTop(v))]), ...top.slice().reverse().map(v => [YY(v), ZZ(slabTop(v) + M.asphalt)])], "h1 c2");
+  M.Y.forEach((g, i) => poly(girderRing(i).map(([a, b]) => [YY(a), ZZ(b)]), "f"));
+  DIAS.filter(d => d[0] === M.L / 2).forEach(([, b]) => { const a = M.Y[b] + 0.02, c = M.Y[b + 1] - 0.02, z = M.C380.z; poly([[a, z], [c, z], [c, z + M.C380.d], [a, z + M.C380.d]].map(([u, v]) => [YY(u), ZZ(v)]), "h1 c1");
+    [[a, 1], [c, -1]].forEach(([e, d]) => M.boltY.forEach(u => M.boltZ.forEach(v => s += `<circle cx="${n1(YY(e + d * u))}" cy="${n1(ZZ(v))}" r="1" class="f"/>`))); tx(YY((a + c) / 2), ZZ(0.36) + 14, "C380×50.4"); });
+  M.Y.forEach((g, i) => { s += `<circle cx="${n1(YY(g))}" cy="${n1(ZZ(0.15 + baseZ(g)))}" r="3" class="sn"/>`; tx(YY(g), ZZ(0) + 18, K(i), "b"); });
+  tx(YY(0), ZZ(0) + 32, L("west")); tx(YY(8.52), ZZ(0) + 32, L("east"));
+  const sb = ZZ(0) + 58; dimH(YY(-0.74), YY(0), sb, "0.74"); for (let i = 0; i < 4; i++) dimH(YY(M.Y[i]), YY(M.Y[i + 1]), sb, "2.13"); dimH(YY(8.52), YY(9.26), sb, "0.74");
+  dimH(YY(-0.74), YY(0.3), ZZ(curbTop) - 12, "1.04"); dimV(ZZ(curbTop), ZZ(soffit(-0.74)), YY(-0.74) - 10, "0.50");
+
+  // 4 profiles
+  const r = 140, py = 338; head(930, 306, 4, L("bpProf"));
+  [[2, 1010, "bpInner"], [0, 1215, "bpOuter"]].forEach(([g, cx, n]) => { const p = profile(g), w = p.bf * r / 2, o = M.Y[g], z = baseZ(o);
+    poly(girderRing(g).map(([a, b]) => [cx + (a - o) * r, py + (p.d - b + z) * r]), "o c1"); dimV(py, py + p.d * r, cx - w - 16, p.d.toFixed(3)); dimH(cx - w, cx + w, py + p.d * r + 22, p.bf.toFixed(3));
+    [[p.n, "b"], [p.us, "s"], [L(n), "s"], [`tf ${(p.tf * 1000).toFixed(1)} mm`, "s"], [`tw ${(p.tw * 1000).toFixed(1)} mm`, "s"]].forEach(([t, c], i) => tx(cx + w + 12, py + 24 + i * 17, t, c, "start")); });
+
+  // 5 selected mode along the stringers
+  const my = 572, mh = 42, mk = 27, MX = v => 985 + v * mk, fz = freqOf("z", state.mode, state.s, state.test); head(930, 530, 5, L("bpMode"));
+  M.Y.forEach((g, i) => { const y0 = my + (4 - i) * mh, pts = SX.map(x => [MX(x), y0 - shapeAt(F.z, x, g) * 18]);
+    ln(MX(0), y0, MX(M.L), y0, "h1"); poly(pts, "mf"); poly(pts, "m", true);
+    pts.slice(1, -1).forEach((p, j) => s += `<circle cx="${n1(p[0])}" cy="${n1(p[1])}" r="2.8" class="sn${F.missing[AT[i][j + 1]] ? " off" : ""}"/>`); tx(MX(0) - 12, y0 + 4, K(i), "b", "end"); });
+  tx(MX(M.L), my + 4 * mh + 32, `${L("modeWord")} ${state.mode + 1} · z: ±1${fz == null ? "" : ` · ${fz.toFixed(2)} Hz`}`, "s", "end");
+
+  // title block
+  const bx = 930, by = 800, bw = 446, bh = 116; poly([[bx, by], [bx + bw, by], [bx + bw, by + bh], [bx, by + bh]], "o"); ln(bx, by + 40, bx + bw, by + 40);
+  tx(bx + 14, by + 26, L("bpProject"), "t", "start"); tx(bx + 14, by + 60, `${L("bpPlace")} · ${L("bpUnits")}`, "s", "start"); tx(bx + 14, by + 80, esc(viewHead()), "b", "start");
+  tx(bx + 14, by + 101, dmg.length ? L("dmgText")[dmg[0]] : L("bpNoDamage"), "s" + (dmg.length ? " dmt" : ""), "start");
+  return `<svg viewBox="0 0 1400 936" role="img" aria-label="${L("bpTitle")}"><defs><pattern id="bpGrid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0V14" class="gr"/></pattern></defs><rect width="1400" height="936" fill="url(#bpGrid)" stroke="none"/><rect x="14" y="14" width="1372" height="908" class="o"/>${s}</svg>`;
+}
+// closed outlines shared by the drawing and the 3D model: stringer [Y, Z]; bearing [X, Z] (0 = expansion, 1 = fixed), Z = 0 at the stringer
+function girderRing(i) {
+  const p = profile(i), g = M.Y[i], z = baseZ(g), b = p.bf / 2, w = p.tw / 2;
+  return [[g - b, z], [g + b, z], [g + b, z + p.tf], [g + w, z + p.tf], [g + w, z + p.d - p.tf], [g + b, z + p.d - p.tf], [g + b, z + p.d], [g - b, z + p.d], [g - b, z + p.d - p.tf], [g - w, z + p.d - p.tf], [g - w, z + p.tf], [g - b, z + p.tf]];
+}
+function bearingRing(fixed) {
+  const h = M.bear, half = fixed ? [[0.1, 0], [0.1, -0.05], [0.055, -0.05], [0.09, -h + 0.03], [0.11, -h + 0.03], [0.11, -h]] : [[0.1, 0], [0.1, -0.05], [0.045, -0.05], [0.07, -0.15], [0.045, -h + 0.05], [0.1, -h + 0.05], [0.1, -h]];
+  return [...half, ...half.slice().reverse().map(([x, z]) => [-x, z])];
+}
+
 // ---------- start ----------
 loadEdits();
 if (!I18N[state.lang]) state.lang = "tr";
-if (!["bridge", "mac", "data"].includes(state.tab)) state.tab = "bridge";
+if (!TABS.includes(state.tab)) state.tab = "bridge";
 state.s = Math.min(Math.max(0, state.s | 0), D.states.length - 1);
 state.test = Math.min(state.test | 0, B.states[state.s].length - 1);
 if (!(state.cmp >= 0 && state.cmp < D.states.length)) state.cmp = state.s === 1 ? 0 : 1;
+if (!(state.cs >= 0 && state.cs < D.states.length)) state.cs = Math.min(2, D.states.length - 1);
+state.ct = Math.min(Math.max(0, state.ct | 0), B.states[state.cs].length - 1);
+state.cmode = Math.min(Math.max(0, state.cmode | 0), 7);
+state.bcmp = state.bcmp === true; state.link = state.link !== false;
 if (!["table", "compare", "3d"].includes(state.macView)) state.macView = "table";
 readColors();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); render(); });
@@ -1112,14 +1443,6 @@ function label(html, cls, parent, pos) {
 }
 
 // ==================== 3D bridge: mode shapes ====================
-const bv = makeView($("scene"));
-$("msgBridge").hidden = true;
-{
-  const { scene, camera, controls } = bv;
-  camera.position.set(-8, 7.5, 11.5); controls.target.set(0, 0, 0);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.9));
-  const dl = new THREE.DirectionalLight(0xffffff, 1.2); dl.position.set(5, 12, 8); scene.add(dl);
-}
 // h5 coordinates (X longitudinal, Y lateral, Z vertical) -> three (x, y = up, z)
 const P = B.sensors.map(s => B.positions[s]);
 const Xs = [...new Set(P.map(p => p[0]))].sort((a, b) => a - b);
@@ -1130,18 +1453,11 @@ const rest = P.map(([X, Y, Z]) => h2t(X, Y, Z));
 // grid: same Y = same girder line, same X = same cross-section (derived from the data)
 const grid = Ys.map(Y => Xs.map(X => P.findIndex(p => p[0] === X && p[1] === Y)));
 const Zs = P.map(p => p[2]);
-
-const surfaceGeo = new THREE.BufferGeometry();
-surfaceGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(rest.length * 3), 3));
-surfaceGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(rest.length * 3), 3));
 const idx = [];
 for (let r = 0; r < Ys.length - 1; r++) for (let c = 0; c < Xs.length - 1; c++) {
   const a = grid[r][c], b = grid[r][c + 1], d = grid[r + 1][c], e = grid[r + 1][c + 1];
   idx.push(a, b, e, a, e, d);
 }
-surfaceGeo.setIndex(idx);
-bv.scene.add(new THREE.Mesh(surfaceGeo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })));
-
 const segs = [];
 grid.forEach(row => row.slice(1).forEach((v, i) => segs.push([row[i], v])));
 Xs.forEach((_, c) => grid.slice(1).forEach((row, r) => segs.push([grid[r][c], row[c]])));
@@ -1155,106 +1471,150 @@ function writeLines(lines, pts) {
   segs.forEach(([i, j], k) => { pts[i].toArray(a, k * 6); pts[j].toArray(a, k * 6 + 3); });
   lines.geometry.attributes.position.needsUpdate = true; lines.geometry.computeBoundingSphere();
 }
-const gridLines = lineSet(new THREE.LineBasicMaterial({ color: css("--sensor") })); bv.scene.add(gridLines);
-const restGroup = new THREE.Group(); bv.scene.add(restGroup);
-const restLines = lineSet(new THREE.LineDashedMaterial({ color: css("--ghost"), dashSize: 0.18, gapSize: 0.12 }));
-writeLines(restLines, rest); restLines.computeLineDistances(); restGroup.add(restLines);
-const ghostMat = new THREE.MeshBasicMaterial({ color: css("--ghost") }), smallSphere = new THREE.SphereGeometry(0.05, 10, 8);
-rest.forEach(p => { const m = new THREE.Mesh(smallSphere, ghostMat); m.position.copy(p); restGroup.add(m); });
-
-const sensorMat = new THREE.MeshLambertMaterial({ color: css("--sensor") }), sphere = new THREE.SphereGeometry(0.09, 16, 12);
-const points = rest.map(p => {
-  const m = new THREE.Mesh(sphere, sensorMat); bv.scene.add(m);
-  m.userData.lbl = label("", "lbl", m, new THREE.Vector3(0, 0.32, 0)); return m;
-});
-
 // y / z arrows: direction and size of the mode value at each sensor (±1 -> ARROW_L m, independent of scaling)
 const ARROW_L = 0.8, COLOR_Y = 0x2e9b5a, COLOR_Z = 0x2f6fd8;
-const arrowGroup = new THREE.Group(); arrowGroup.visible = false; bv.scene.add(arrowGroup);
-const arrows = rest.map(() => {
-  const ay = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(), 0.5, COLOR_Y, 0.12, 0.08);
-  const az = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.5, COLOR_Z, 0.12, 0.08);
-  [ay, az].forEach(o => o.traverse(m => { if (m.material) m.material.depthTest = false; m.renderOrder = 10; }));
-  arrowGroup.add(ay, az);
-  const ly = label("", "arrow-lbl", arrowGroup, new THREE.Vector3()), lz = label("", "arrow-lbl", arrowGroup, new THREE.Vector3());
-  ly.element.style.color = "#2e9b5a"; lz.element.style.color = "#2f6fd8";
-  return { ay, az, ly, lz };
-});
 const DIR_Y = new THREE.Vector3(0, 0, -1), DIR_Z = new THREE.Vector3(0, 1, 0);
-function updateArrow(arrow, lbl, dir, v, origin) {
-  const L = Math.abs(v) * ARROW_L, d = dir.clone().multiplyScalar(Math.sign(v) || 1);
-  arrow.visible = L > 0.02 && arrowGroup.visible;
-  if (arrow.visible) { arrow.position.copy(origin); arrow.setDirection(d); arrow.setLength(L, Math.min(0.12, L * 0.5), 0.08); }
-  lbl.visible = arrowGroup.visible;
-  lbl.position.copy(origin).addScaledVector(d, L + 0.15);
+const lenX = Xs.at(-1) - Xs[0], lenY = Ys.at(-1) - Ys[0];
+const cNeg = new THREE.Color(css("--neg")), cPos = new THREE.Color(css("--pos")), cMid = new THREE.Color(css("--mid"));
+
+// one bridge view; pick() returns the mode shape set { T, mode } it shows (two views in the comparison)
+function makeBridge(host, pick) {
+  const bv = makeView(host), scene = bv.scene;
+  bv.camera.position.set(-8, 7.5, 11.5); bv.controls.target.set(0, 0, 0);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.2); dl.position.set(5, 12, 8); scene.add(dl);
+
+  const surfaceGeo = new THREE.BufferGeometry();
+  surfaceGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(rest.length * 3), 3));
+  surfaceGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(rest.length * 3), 3));
+  surfaceGeo.setIndex(idx);
+  scene.add(new THREE.Mesh(surfaceGeo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })));
+
+  const gridLines = lineSet(new THREE.LineBasicMaterial({ color: css("--sensor") })); scene.add(gridLines);
+  const restGroup = new THREE.Group(); scene.add(restGroup);
+  const restLines = lineSet(new THREE.LineDashedMaterial({ color: css("--ghost"), dashSize: 0.18, gapSize: 0.12 }));
+  writeLines(restLines, rest); restLines.computeLineDistances(); restGroup.add(restLines);
+  const ghostMat = new THREE.MeshBasicMaterial({ color: css("--ghost") }), smallSphere = new THREE.SphereGeometry(0.05, 10, 8);
+  rest.forEach(p => { const m = new THREE.Mesh(smallSphere, ghostMat); m.position.copy(p); restGroup.add(m); });
+
+  const sensorMat = new THREE.MeshLambertMaterial({ color: css("--sensor") }), sphere = new THREE.SphereGeometry(0.09, 16, 12);
+  const points = rest.map(p => {
+    const m = new THREE.Mesh(sphere, sensorMat); scene.add(m);
+    m.userData.lbl = label("", "lbl", m, new THREE.Vector3(0, 0.32, 0)); return m;
+  });
+
+  const arrowGroup = new THREE.Group(); arrowGroup.visible = false; scene.add(arrowGroup);
+  const arrows = rest.map(() => {
+    const ay = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(), 0.5, COLOR_Y, 0.12, 0.08);
+    const az = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.5, COLOR_Z, 0.12, 0.08);
+    [ay, az].forEach(o => o.traverse(m => { if (m.material) m.material.depthTest = false; m.renderOrder = 10; }));
+    arrowGroup.add(ay, az);
+    const ly = label("", "arrow-lbl", arrowGroup, new THREE.Vector3()), lz = label("", "arrow-lbl", arrowGroup, new THREE.Vector3());
+    ly.element.style.color = "#2e9b5a"; lz.element.style.color = "#2f6fd8";
+    return { ay, az, ly, lz };
+  });
+  function updateArrow(arrow, lbl, dir, v, origin) {
+    const L = Math.abs(v) * ARROW_L, d = dir.clone().multiplyScalar(Math.sign(v) || 1);
+    arrow.visible = L > 0.02 && arrowGroup.visible;
+    if (arrow.visible) { arrow.position.copy(origin); arrow.setDirection(d); arrow.setLength(L, Math.min(0.12, L * 0.5), 0.08); }
+    lbl.visible = arrowGroup.visible;
+    lbl.position.copy(origin).addScaledVector(d, L + 0.15);
+  }
+
+  // dimensions and axes (relative to the rest position); dimension texts follow the language
+  const dims = new THREE.Group(); scene.add(dims);
+  let dimX, dimY;
+  {
+    const mat = new THREE.LineBasicMaterial({ color: css("--muted") });
+    const off = 0.9, x0 = Xs[0], x1 = Xs.at(-1), y0 = Ys[0], y1 = Ys.at(-1), zb = Math.min(...Zs);
+    const draw = pts => dims.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
+    const a = h2t(x0, y0 - off, zb), b = h2t(x1, y0 - off, zb);
+    draw([a, b]); draw([h2t(x0, y0 - off * 0.7, zb), h2t(x0, y0 - off * 1.3, zb)]); draw([h2t(x1, y0 - off * 0.7, zb), h2t(x1, y0 - off * 1.3, zb)]);
+    dimX = label("", "dim", dims, a.clone().lerp(b, 0.5));
+    const c = h2t(x0 - off, y0, zb), d = h2t(x0 - off, y1, zb);
+    draw([c, d]); draw([h2t(x0 - off * 0.7, y0, zb), h2t(x0 - off * 1.3, y0, zb)]); draw([h2t(x0 - off * 0.7, y1, zb), h2t(x0 - off * 1.3, y1, zb)]);
+    dimY = label("", "dim", dims, c.clone().lerp(d, 0.5));
+    const o = h2t(x0 - off, y0 - off, zb), AL = 1.4;
+    const axis = (dir, color, name) => {
+      dims.add(new THREE.ArrowHelper(dir, o, AL, color, 0.25, 0.14));
+      label(name, "axis-lbl", dims, o.clone().addScaledVector(dir, AL + 0.3)).element.style.color = "#" + new THREE.Color(color).getHexString();
+    };
+    axis(new THREE.Vector3(1, 0, 0), 0xd0453a, "X");
+    axis(new THREE.Vector3(0, 0, -1), COLOR_Y, "Y");
+    axis(new THREE.Vector3(0, 1, 0), COLOR_Z, "Z");
+  }
+
+  const current = rest.map(p => p.clone());
+  return {
+    bv,
+    lang() { dimX.element.textContent = `${num(lenX)} ${L("dimX")}`; dimY.element.textContent = `${num(lenY)} ${L("dimY")}`; },
+    layers() {
+      restGroup.visible = $("restToggle").checked;
+      // CSS2D labels ignore the visibility of their parent group, so every object is switched individually
+      dims.traverse(o => o.visible = $("dimsToggle").checked);
+    },
+    update() {
+      const { T, mode } = pick(), names = $("namesToggle").checked, g = state.full ? (v => String(v).replace("-", "−")) : num;
+      arrowGroup.visible = $("arrowsToggle").checked;
+      points.forEach((n, i) => {
+        n.userData.lbl.visible = names;
+        n.userData.lbl.element.innerHTML = `<b>${B.sensors[i]}</b>`;
+        arrows[i].ly.element.textContent = "y " + g(T.y[mode][i]);
+        arrows[i].lz.element.textContent = "z " + g(T.z[mode][i]);
+      });
+    },
+    draw(phase) {
+      const { T, mode } = pick(), fz = T.z[mode], fy = T.y[mode], k = +$("scale").value;
+      const pos = surfaceGeo.attributes.position.array, col = surfaceGeo.attributes.color.array, c = new THREE.Color();
+      rest.forEach((p, i) => {
+        current[i].set(p.x, p.y + k * fz[i] * phase, p.z - k * fy[i] * phase);   // three: y = vertical (h5 Z), z = -(h5 Y)
+        current[i].toArray(pos, i * 3); points[i].position.copy(current[i]);
+        const u = fz[i] * phase; c.copy(cMid).lerp(u < 0 ? cNeg : cPos, Math.min(1, Math.abs(u)));
+        c.toArray(col, i * 3);
+      });
+      surfaceGeo.attributes.position.needsUpdate = true; surfaceGeo.attributes.color.needsUpdate = true;
+      surfaceGeo.computeVertexNormals();
+      writeLines(gridLines, current);
+      arrows.forEach((a, i) => { updateArrow(a.ay, a.ly, DIR_Y, fy[i], current[i]); updateArrow(a.az, a.lz, DIR_Z, fz[i], current[i]); });
+      bv.renderer.render(scene, bv.camera); bv.labels.render(scene, bv.camera);
+    },
+  };
 }
 
-// dimensions and axes (relative to the rest position); dimension texts follow the language
-const dims = new THREE.Group(); bv.scene.add(dims);
-let dimX, dimY;
-const lenX = Xs.at(-1) - Xs[0], lenY = Ys.at(-1) - Ys[0];
-{
-  const mat = new THREE.LineBasicMaterial({ color: css("--muted") });
-  const off = 0.9, x0 = Xs[0], x1 = Xs.at(-1), y0 = Ys[0], y1 = Ys.at(-1), zb = Math.min(...Zs);
-  const draw = pts => dims.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
-  const a = h2t(x0, y0 - off, zb), b = h2t(x1, y0 - off, zb);
-  draw([a, b]); draw([h2t(x0, y0 - off * 0.7, zb), h2t(x0, y0 - off * 1.3, zb)]); draw([h2t(x1, y0 - off * 0.7, zb), h2t(x1, y0 - off * 1.3, zb)]);
-  dimX = label("", "dim", dims, a.clone().lerp(b, 0.5));
-  const c = h2t(x0 - off, y0, zb), d = h2t(x0 - off, y1, zb);
-  draw([c, d]); draw([h2t(x0 - off * 0.7, y0, zb), h2t(x0 - off * 1.3, y0, zb)]); draw([h2t(x0 - off * 0.7, y1, zb), h2t(x0 - off * 1.3, y1, zb)]);
-  dimY = label("", "dim", dims, c.clone().lerp(d, 0.5));
-  const o = h2t(x0 - off, y0 - off, zb), AL = 1.4;
-  const axis = (dir, color, name) => {
-    dims.add(new THREE.ArrowHelper(dir, o, AL, color, 0.25, 0.14));
-    label(name, "axis-lbl", dims, o.clone().addScaledVector(dir, AL + 0.3)).element.style.color = "#" + new THREE.Color(color).getHexString();
-  };
-  axis(new THREE.Vector3(1, 0, 0), 0xd0453a, "X");
-  axis(new THREE.Vector3(0, 0, -1), COLOR_Y, "Y");
-  axis(new THREE.Vector3(0, 1, 0), COLOR_Z, "Z");
-}
-window.bridgeLang = () => {
-  dimX.element.textContent = `${num(lenX)} ${L("dimX")}`;
-  dimY.element.textContent = `${num(lenY)} ${L("dimY")}`;
-};
+// left: state / test of the toolbar; right (comparison only): its own state, test and, if not linked, mode
+const bridges = [
+  makeBridge($("scene"), () => ({ T: B.states[state.s][state.test], mode: state.mode })),
+  makeBridge($("sceneB"), () => ({ T: B.states[state.cs][state.ct], mode: state.link ? state.mode : state.cmode })),
+];
+$("msgBridge").hidden = $("msgBridgeB").hidden = true;
+window.bridgeLang = () => bridges.forEach(b => b.lang());
 window.bridgeLang();
 
 let playing = false, t0 = performance.now(), phase = 1;
 const showScale = () => $("scaleOut").value = num(+$("scale").value, 1) + " m"; $("scale").oninput = showScale; showScale();
 $("animate").onclick = e => { playing = !playing; e.target.setAttribute("aria-pressed", playing); if (playing) t0 = performance.now() - 500; else phase = 1; };
-$("restToggle").onchange = e => restGroup.visible = e.target.checked;
-// CSS2D labels ignore the visibility of their parent group, so every object is switched individually
-$("dimsToggle").onchange = e => dims.traverse(o => o.visible = e.target.checked);
+$("restToggle").onchange = $("dimsToggle").onchange = () => bridges.forEach(b => b.layers());
 $("namesToggle").onchange = $("arrowsToggle").onchange = () => window.bridgeUpdate();
-const shape = () => B.states[state.s][state.test];
-
-window.bridgeUpdate = function () {
-  const T = shape(), names = $("namesToggle").checked, g = state.full ? (v => String(v).replace("-", "−")) : num;
-  arrowGroup.visible = $("arrowsToggle").checked;
-  points.forEach((n, i) => {
-    n.userData.lbl.visible = names;
-    n.userData.lbl.element.innerHTML = `<b>${B.sensors[i]}</b>`;
-    arrows[i].ly.element.textContent = "y " + g(T.y[state.mode][i]);
-    arrows[i].lz.element.textContent = "z " + g(T.z[state.mode][i]);
-  });
-};
+window.bridgeUpdate = () => bridges.forEach(b => b.update());
 window.bridgeUpdate();
 
-const cNeg = new THREE.Color(css("--neg")), cPos = new THREE.Color(css("--pos")), cMid = new THREE.Color(css("--mid"));
-const current = rest.map(p => p.clone());
-function drawBridge(now) {
+// camera: the view that was last dragged / zoomed leads, the other one copies its camera
+let lead = 0, split = false;
+bridges.forEach((b, i) => ["pointerdown", "wheel"].forEach(ev => b.bv.renderer.domElement.addEventListener(ev, () => lead = i, { passive: true })));
+function drawBridges(now) {
   if (playing) phase = Math.sin((now - t0) / 2000 * 2 * Math.PI);
-  const T = shape(), fz = T.z[state.mode], fy = T.y[state.mode], k = +$("scale").value;
-  const pos = surfaceGeo.attributes.position.array, col = surfaceGeo.attributes.color.array, c = new THREE.Color();
-  rest.forEach((p, i) => {
-    current[i].set(p.x, p.y + k * fz[i] * phase, p.z - k * fy[i] * phase);   // three: y = vertical (h5 Z), z = -(h5 Y)
-    current[i].toArray(pos, i * 3); points[i].position.copy(current[i]);
-    const u = fz[i] * phase; c.copy(cMid).lerp(u < 0 ? cNeg : cPos, Math.min(1, Math.abs(u)));
-    c.toArray(col, i * 3);
-  });
-  surfaceGeo.attributes.position.needsUpdate = true; surfaceGeo.attributes.color.needsUpdate = true;
-  surfaceGeo.computeVertexNormals();
-  writeLines(gridLines, current);
-  arrows.forEach((a, i) => { updateArrow(a.ay, a.ly, DIR_Y, fy[i], current[i]); updateArrow(a.az, a.lz, DIR_Z, fz[i], current[i]); });
+  const on = state.bcmp && bridges[1].bv.w, a = bridges[on ? lead : 0].bv;
+  if (!!on !== split) {   // a half-width view needs a more distant camera to show the whole bridge
+    split = !!on; const c = a.controls;
+    a.camera.position.sub(c.target).multiplyScalar(split ? 1.6 : 1 / 1.6).add(c.target);
+  }
+  a.controls.update();
+  if (on) {
+    const o = bridges[1 - lead].bv;
+    o.camera.position.copy(a.camera.position); o.controls.target.copy(a.controls.target); o.camera.lookAt(o.controls.target);
+  }
+  bridges[0].draw(phase);
+  if (on) bridges[1].draw(phase);
 }
 
 // ==================== 3D MAC bar graph ====================
@@ -1324,20 +1684,217 @@ mv.renderer.domElement.addEventListener("mousemove", e => {
 });
 mv.renderer.domElement.addEventListener("mouseleave", () => showTip(null));
 
+// ==================== bridge structure in 3D: X-ray and exploded view ====================
+// outline (closed ring) swept over stations; at(station, a, b) -> h5 coordinates. userData.edges: its outline as line segments
+function prism(stations, ring, at) {
+  const R = stations.map(q => ring.map(([a, b]) => h2t(...at(q, a, b)))), v = [], e = [], n = ring.length, last = R.length - 1;
+  for (let i = 0; i < last; i++) for (let j = 0; j < n; j++) { const m = (j + 1) % n; v.push(R[i][j], R[i + 1][j], R[i + 1][m], R[i][j], R[i + 1][m], R[i][m]); e.push(R[i][j], R[i + 1][j]); }
+  const caps = THREE.ShapeUtils.triangulateShape(ring.map(p => new THREE.Vector2(...p)), []);
+  for (const i of [0, last]) { caps.forEach(t => t.forEach(j => v.push(R[i][j]))); for (let j = 0; j < n; j++) e.push(R[i][j], R[i][(j + 1) % n]); }
+  const g = new THREE.BufferGeometry().setFromPoints(v); g.computeVertexNormals(); g.userData.edges = new THREE.BufferGeometry().setFromPoints(e); return g;
+}
+const boltAt = (x, g, side, u, z) => h2t(x, M.Y[g] + side * u, z);
+const GEO = (() => {
+  const out = { asphalt: [], curb: [], slab: [], girder: [], dia: [], bracket: [], bear: [] }, xs = [M.x0, ...SX, M.x1], alongX = (x, a, b) => [x, a, b], back = a => a.slice().reverse();
+  const br = [-M.over, ...M.Y, 8.52 + M.over], road = [M.curb - M.over, 2.13, 4.26, 6.39, 9.26 - M.curb];
+  out.slab.push(prism(xs, [...br.map(Y => [Y, soffit(Y)]), ...back(br).map(Y => [Y, slabTop(Y)])], alongX));
+  out.asphalt.push(prism(xs, [...road.map(Y => [Y, slabTop(Y)]), ...back(road).map(Y => [Y, slabTop(Y) + M.asphalt])], alongX));
+  for (const [a, m, b] of [[-M.over, 0, M.curb - M.over], [9.26 - M.curb, 8.52, 9.26]]) out.curb.push(prism(xs, [[a, slabTop(a)], [m, slabTop(m)], [b, slabTop(b)], [b, curbTop], [a, curbTop]], alongX));
+  M.Y.forEach((g, i) => {
+    out.girder.push(prism(xs, girderRing(i), alongX));
+    for (const f of [0, 1]) out.bear.push(prism([g - 0.15, g + 0.15], bearingRing(f), (y, a, b) => [(f ? M.L : 0) + a, y, baseZ(g) + b]));
+  });
+  for (const [x, b, c, d] of DIAS) {
+    const p = M[c], big = c === "C380", a = M.Y[b], e = M.Y[b + 1];
+    out.dia.push(prism([a + 0.012, e - 0.012], [[0, 0], [p.bf, 0], [p.bf, p.tf], [p.tw, p.tf], [p.tw, p.d - p.tf], [p.bf, p.d - p.tf], [p.bf, p.d], [0, p.d]], (y, u, w) => [x + d * u, y, p.z + w]));
+    if (big) for (const [g, s] of [[b, 1], [b + 1, -1]]) { const z = baseZ(M.Y[g]), pr = profile(g);
+      out.bracket.push(prism([x - d * 0.0111, x], [[0.008, z + 0.09], [M.leg, p.z], [M.leg, p.z + p.d], [0.008, z + pr.d - pr.tf]], (q, u, w) => [q, M.Y[g] + s * u, w])); }
+  }
+  return out;
+})();
+const REBAR = (() => {   // #13 bars, Fig. 2: transverse at 229 mm (two layers), longitudinal at 229 mm (bottom) and 533 mm (top)
+  const v = [], br = [-M.over + 0.05, ...M.Y, 9.21], xs = [M.x0 + 0.05, ...SX.slice(1, -1), M.x1 - 0.05];
+  const bot = Y => soffit(Y) + 0.04, top = Y => slabTop(Y) - 0.04;
+  for (let X = xs[0]; X <= xs.at(-1); X += 0.229) for (const z of [bot, top]) br.slice(1).forEach((Y, i) => v.push(h2t(X, br[i], z(br[i])), h2t(X, Y, z(Y))));
+  for (const [step, z, o] of [[0.229, bot, 0.013], [0.533, top, -0.013]]) for (let Y = br[0]; Y <= br.at(-1); Y += step) xs.slice(1).forEach((X, i) => v.push(h2t(xs[i], Y, z(Y) + o), h2t(X, Y, z(Y) + o)));
+  return new THREE.BufferGeometry().setFromPoints(v);
+})();
+// bolts of the diaphragm connections: [X, stringer, side, distance from the web, Z, row (0 = top)]
+const BOLTS = DIAS.filter(d => d[2] === "C380").flatMap(([x, b, , d]) => [[b, 1], [b + 1, -1]].flatMap(([g, s]) => M.boltZ.flatMap((z, r) => M.boltY.map(u => [x - d * 0.018, g, s, u, z, r, x]))));
+// movement of every vertex as a weighted sum of the sensor values; the lateral part fades from the sensor height to the slab
+function followMode(g) {
+  const a = g.attributes.position, base = a.array.slice();
+  const w = Array.from({ length: a.count }, (_, i) => { const X = base[i * 3] + cx, Y = cy - base[i * 3 + 2], Z = base[i * 3 + 1], s = soffit(Y), low = 0.15 + baseZ(Y); return [weights(X, Y), Math.min(1, Math.max(0, (s - Z) / (s - low)))]; });
+  return (F, k) => { w.forEach(([q, fade], i) => { let dz = 0, dy = 0; for (const [s, v] of q) { dz += F.z[s] * v; dy += F.y[s] * v; } a.array[i * 3 + 1] = base[i * 3 + 1] + k * dz; a.array[i * 3 + 2] = base[i * 3 + 2] - k * dy * fade; }); a.needsUpdate = true; };
+}
+function frame(v, pos, target) {   // a narrow view needs a more distant camera
+  const f = Math.max(1, 1.6 / (v.w / v.h)); v.controls.target.copy(target); v.camera.position.copy(target).addScaledVector(pos, f); v.controls.update();
+}
+
+// ---------- X-ray ----------
+const xr = makeView($("sceneXr")); xr.controls.minDistance = 0.8;
+const XR_CAMS = { persp: [[-8.5, 6, 12.5], [-0.4, -0.5, 0.9]], plan: [[0, 18.5, 0.01], [0, 0, 0]], side: [[0, 1.2, 18], [0, 0.2, 0]], section: [[17.5, 1.2, 0], [0, 0.2, 0]] };   // side: from the west; section: looking north
+let xrCam = "persp"; const xrUp = new THREE.Vector3();
+const glass = (color, power, gain, base) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+  uniforms: { c: { value: new THREE.Color(color) }, p: { value: power }, g: { value: gain }, b: { value: base } },
+  vertexShader: "varying vec3 n,v;void main(){vec4 q=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-q.xyz;gl_Position=projectionMatrix*q;}",
+  fragmentShader: "uniform vec3 c;uniform float p,g,b;varying vec3 n,v;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),p);gl_FragColor=vec4(c,b+g*f);}" });
+const glowLine = (color, opacity) => new THREE.LineBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+const XR = { asphalt: [glass(0x4f9fe0, 2.6, 0.08, 0.01), 0], curb: [glass(0x4f9fe0, 2, 0.14, 0.03), 0.22], slab: [glass(0x4f9fe0, 2.6, 0.14, 0.02), 0.14], girder: [glass(0x8ccbf5, 2.2, 0.3, 0.09), 0.42],
+  dia: [glass(0x9fe0e8, 2.2, 0.3, 0.12), 0.45], bracket: [glass(0xbfe9ff, 2, 0.3, 0.14), 0.3], bear: [glass(0xd8f0ff, 1.6, 0.4, 0.2), 0.45] };
+const xrLayers = { concrete: [], rebar: [] };
+const xrMoves = [], xrAdd = (o, moves = true) => { o.frustumCulled = false; if (moves) xrMoves.push(followMode(o.geometry)); xr.scene.add(o); return o; };
+for (const k in GEO) for (const q of GEO[k]) {   // the bearings do not move
+  const parts = [xrAdd(new THREE.Mesh(q.clone(), XR[k][0]), k !== "bear")];
+  if (XR[k][1]) parts.push(xrAdd(new THREE.LineSegments(q.userData.edges.clone(), glowLine(0x8ccbf5, XR[k][1])), k !== "bear"));
+  if (["asphalt", "curb", "slab"].includes(k)) xrLayers.concrete.push(...parts);
+}
+xrLayers.rebar.push(xrAdd(new THREE.LineSegments(REBAR.clone(), glowLine(0x7cc4ff, 0.13))));
+// rest position: bottom line of every stringer and the lines through the sensors across the bridge
+const xrRest = xrAdd(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([...M.Y.flatMap(Y => [h2t(0, Y, baseZ(Y)), h2t(M.L, Y, baseZ(Y))]),
+  ...SX.flatMap(X => M.Y.slice(1).flatMap((Y, i) => [h2t(X, M.Y[i], baseZ(M.Y[i])), h2t(X, Y, baseZ(Y))]))]), new THREE.LineDashedMaterial({ color: 0xdbe8f5, dashSize: 0.16, gapSize: 0.12, transparent: true, opacity: 0.6, depthTest: false })), false);
+xrRest.computeLineDistances(); xrRest.renderOrder = 4;
+const dotTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "#fff"); g.addColorStop(0.25, "rgba(255,255,255,.7)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const boltTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.beginPath(); x.arc(16, 16, 14, 0, 7); x.fill(); return new THREE.CanvasTexture(c); })();
+const boltPoints = xrAdd(new THREE.Points(new THREE.BufferGeometry().setFromPoints(BOLTS.map(([x, g, s, u, z]) => boltAt(x, g, s, u, z))),
+  new THREE.PointsMaterial({ size: 0.05, map: boltTex, vertexColors: true, transparent: true, depthTest: false })));
+boltPoints.geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(BOLTS.length * 3), 3)); boltPoints.renderOrder = 6;
+const sprite = color => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color, depthTest: false, transparent: true })); xr.scene.add(s); return s; };
+const glows = rest.map((p, i) => { const s = sprite(0xff9a3c); s.userData.lbl = label("", "xr-lbl", xr.scene, p); s.renderOrder = 5; return s; });
+const xrLbls = [["north", M.x0 + 0.9, 10.1, 1.3], ["south", M.x1 + 0.3, -1.3, -0.3]].map(([k, X, Y, Z]) => [label("", "xr-lbl end", xr.scene, h2t(X, Y, Z)), () => L(k)])
+  .concat(M.Y.map((Y, i) => [label("", "xr-lbl", xr.scene, h2t(M.x0 - 0.45, Y, 0.35)), () => L("girderAbbr") + (i + 1) + (i === 0 ? ` (${L("west")})` : i === 4 ? ` (${L("east")})` : "")]));
+// damage marks: a red ring that always faces the camera, with its text
+const ringTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); x.strokeStyle = "#fff"; x.lineWidth = 6; x.shadowColor = "#fff"; x.shadowBlur = 12; x.beginPath(); x.arc(64, 64, 46, 0, 7); x.stroke(); return new THREE.CanvasTexture(c); })();
+const marks = [0, 1, 2].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex, color: 0xff4b3e, depthTest: false, transparent: true })); s.renderOrder = 6; xr.scene.add(s);
+  const l = label("", "xr-dmg", xr.scene, new THREE.Vector3()); return { s, l, move: null }; });
+if (innerWidth < 700) $("xrLabels").checked = false;   // the labels do not fit on a phone
+let xrDrawn = "", xrNear = false, xrPlaying = false, xrT0 = 0, xrFramed = false;
+const markPos = d => d.side ? h2t(d.x, M.Y[d.g] + d.side * 0.105, d.rows === 2 ? 0.53 : 0.575) : h2t(0, M.Y[d.g], -M.bear / 2);
+window.xrayUpdate = () => {
+  const F = shape(), dmg = damageOf(state.s), col = boltPoints.geometry.attributes.color, showLbl = $("xrLabels").checked;
+  BOLTS.forEach(([, g, s, , , r, x], i) => { const out = dmg.some(k => { const d = DAMAGE[k]; return d.side === s && d.g === g && d.x === x && r >= 3 - d.rows; }); col.setXYZ(i, ...(out ? [1, 0.12, 0.08] : [0.85, 0.95, 1])); });
+  col.needsUpdate = true;
+  marks.forEach((m, i) => { const k = dmg[i]; m.s.visible = !!k; m.l.visible = !!k && showLbl; if (!k) return;
+    const p = markPos(DAMAGE[k]); m.base = p; m.s.position.copy(p); m.s.scale.setScalar(xrNear ? 0.62 : i ? 0.6 : 0.85); m.s.material.opacity = xrNear ? 0.35 : i ? 0.6 : 1;   // near: the red bolts show the place
+    m.w = DAMAGE[k].side ? weights(p.x + cx, cy - p.z) : []; m.l.element.textContent = dmgLabel(k, i); m.l.element.classList.toggle("old", i > 0); });
+  glows.forEach((s, i) => { const l = s.userData.lbl, off = F.missing[i]; l.visible = off ? showLbl && xrCam !== "section" : $("xrNames").checked; l.element.textContent = off ? L("noData", B.sensors[i]) : B.sensors[i]; l.element.classList.toggle("off", off); s.userData.off = off; });
+  xrLayers.concrete.forEach(o => o.visible = $("xrConcrete").checked); xrLayers.rebar.forEach(o => o.visible = $("xrRebar").checked); xrRest.visible = $("xrRest").checked;
+  // in the section (seen from the south) the stringer names are at the near end and the names of the ends would overlap
+  xrLbls.forEach(([l, t], i) => { l.visible = showLbl && !(xrCam === "section" && i < 2); l.element.textContent = t(); if (i > 1) l.center.set(xrCam === "section" ? 0.5 : 1, 0.5), l.position.copy(xrCam === "section" ? h2t(M.x1, M.Y[i - 2], -0.75) : h2t(M.x0 - 0.45, M.Y[i - 2], 0.35)); });
+  if (!dmg.length && xrNear) { xrNear = false; wholeBridge(); } else if (xrNear) nearDamage();
+  press("xrCams", b => !xrNear && b.dataset.c === xrCam); xrDrawn = "";
+  $("xrZoom").disabled = !dmg.length; $("xrZoom").textContent = L(xrNear ? "xrZoomOut" : "xrZoomIn");
+};
+const markAt = (m, k) => { const F = shape(); let dz = 0, dy = 0; for (const [q, v] of m.w) { dz += F.z[q] * v; dy += F.y[q] * v; }
+  const Y = cy - m.base.z, s = soffit(Y), fade = Math.min(1, Math.max(0, (s - m.base.y) / (s - 0.15 - baseZ(Y)))); return new THREE.Vector3(m.base.x, m.base.y + k * dz, m.base.z - k * dy * fade); };
+function nearDamage() { frame(xr, new THREE.Vector3(-1.45, 0.4, 0.75), markAt(marks[0], +$("xrScale").value)); }
+function wholeBridge() { const [a, b] = XR_CAMS[xrCam].map(q => new THREE.Vector3(...q)); frame(xr, a, b); }
+$("xrZoom").onclick = () => { xrNear = !xrNear; if (!xrNear) wholeBridge(); window.xrayUpdate(); };
+$("xrCams").querySelectorAll("button").forEach(b => b.onclick = () => { xrCam = b.dataset.c; xrNear = false; wholeBridge(); window.xrayUpdate(); });
+["xrLabels", "xrNames", "xrRest", "xrConcrete", "xrRebar"].forEach(id => $(id).onchange = () => window.xrayUpdate());
+$("xrPlay").onclick = e => { xrPlaying = !xrPlaying; xrT0 = performance.now() - 500; e.target.setAttribute("aria-pressed", xrPlaying); };
+const xrScaleText = () => $("xrScaleOut").value = num(+$("xrScale").value, 1) + " m"; $("xrScale").oninput = xrScaleText; xrScaleText();
+function drawXray(now) {
+  if (!xrFramed) { xrFramed = true; if (xrNear) nearDamage(); else wholeBridge(); }
+  const F = shape(), ph = xrPlaying ? Math.sin((now - xrT0) / 2000 * 2 * Math.PI) : 1, k = +$("xrScale").value * ph, key = [state.s, state.test, state.mode, k, xrNear].join();
+  if (key !== xrDrawn) {
+    xrDrawn = key; xrMoves.forEach(f => f(F, k));
+    glows.forEach((s, i) => { s.position.set(rest[i].x, rest[i].y + k * F.z[i], rest[i].z - k * F.y[i]); s.userData.lbl.position.copy(s.position).y += 0.2; const h = Math.abs(F.z[i] * ph); s.scale.setScalar((0.3 + 0.9 * h) * (xrNear ? 0.35 : 1)); s.material.opacity = 0.5 + 0.5 * h; s.material.color.set(s.userData.off ? 0x8d939b : F.z[i] * k < 0 ? 0x3dffb5 : 0xff9a3c); });
+  }
+  xr.camera.updateMatrixWorld(); xrUp.setFromMatrixColumn(xr.camera.matrixWorld, 1);
+  marks.forEach((m, i) => { if (!m.s.visible) return; m.s.position.copy(markAt(m, k)); m.l.position.copy(m.s.position).addScaledVector(xrUp, -(xrNear ? 0.42 : i ? 0.55 + (i - 1) * 0.35 : 0.8)); });   // below the ring on the screen
+  xr.controls.update(); xr.renderer.render(xr.scene, xr.camera); xr.labels.render(xr.scene, xr.camera);
+}
+
+// ---------- exploded view ----------
+const ex = makeView($("sceneEx")); let exFramed = false;
+ex.scene.add(new THREE.AmbientLight(0xffffff, 1.1)); { const l = new THREE.DirectionalLight(0xffffff, 1.9); l.position.set(-6, 14, 9); ex.scene.add(l); }
+const EX_COLOR = { asphalt: 0x55585e, curb: 0xa9a59b, slab: 0xc3beb3, rebar: 0xb5482a, girder: 0x6f9c84, sensor: 0x2f5bd3, dia: 0xd08a3c, bracket: 0x8a6bb0, bear: 0xa33b35 };
+const EX_Y = { asphalt: 4.1, curb: 3.3, slab: 2.4, rebar: 1.6, girder: 0.6, sensor: -0.2, dia: -1.4, bracket: -2.4, bear: -2.7 }, exGroup = {};
+const exLbl = PARTS.map(([k]) => {
+  const g = exGroup[k] = new THREE.Group(), mat = g.userData.mat = k === "rebar" ? new THREE.LineBasicMaterial({ color: EX_COLOR[k] }) : new THREE.MeshStandardMaterial({ color: EX_COLOR[k], roughness: 0.75, side: THREE.DoubleSide });
+  ex.scene.add(g);
+  if (k === "sensor") { const ball = new THREE.SphereGeometry(0.1, 16, 12); rest.forEach(p => { const m = new THREE.Mesh(ball, mat); m.position.copy(p); g.add(m); }); }
+  else if (k === "rebar") g.add(new THREE.LineSegments(REBAR, mat));
+  else { Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    const line = g.userData.line = new THREE.LineBasicMaterial({ color: 0x0c0f13, transparent: true, opacity: 0.55 });
+    GEO[k].forEach(q => g.add(new THREE.Mesh(q, mat), new THREE.LineSegments(q.userData.edges, line))); }
+  const l = label("", "ex-lbl", g, h2t(M.x1 + 0.4, -0.6, { asphalt: 1.1, curb: 1.2, slab: 0.95, rebar: 0.95, girder: 0.4, sensor: 0.15, dia: 0.55, bracket: 0.5, bear: -0.15 }[k])); l.center.set(0, 0.5); return l;
+});
+let exNow = 1, exVel = 0, exHover = null, exPin = null, exHot = null, exLast = 0;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const exText = () => { $("exToggle").textContent = L(+$("exRange").value > 50 ? "exJoin" : "exSplit"); $("exOut").value = $("exRange").value + " %"; };
+window.explodeLang = () => { PARTS.forEach(([, n], i) => exLbl[i].element.innerHTML = `<span class="pno">${i + 1}</span><span class="pn">${L("p" + n)}</span>`); exText(); exMark(); };
+$("exRange").oninput = exText; $("exToggle").onclick = () => { $("exRange").value = +$("exRange").value > 50 ? 0 : 100; exText(); };
+// highlighted component: the selected one, otherwise the one under the pointer (in the table or in the model)
+const exMark = () => { exHot = exPin ?? exHover; $("partsTable").querySelectorAll("[data-part]").forEach(q => { q.classList.toggle("hot", q.dataset.part === exHot); q.setAttribute("aria-selected", q.dataset.part === exPin); }); };
+const exSelect = k => { exPin = k === exPin ? null : k; exMark(); };
+const exRow = e => e.target.closest("[data-part]")?.dataset.part ?? null;
+$("partsTable").addEventListener("mouseover", e => { exHover = exRow(e); exMark(); }); $("partsTable").addEventListener("mouseleave", () => { exHover = null; exMark(); });
+$("partsTable").addEventListener("click", e => { const k = exRow(e); if (k) exSelect(k); });
+$("partsTable").addEventListener("keydown", e => { const k = exRow(e); if (k && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); exSelect(k); } });
+const exRay = new THREE.Raycaster(); exRay.params.Line.threshold = 0.03;
+function exPick(e) {
+  const q = ex.renderer.domElement.getBoundingClientRect(); exRay.setFromCamera(new THREE.Vector2((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2), ex.camera);
+  const o = exRay.intersectObjects(Object.values(exGroup).flatMap(g => g.children.filter(c => c.isMesh || c.geometry === REBAR)), false)[0]?.object; return o ? Object.keys(exGroup).find(k => exGroup[k] === o.parent) : null;
+}
+{ const el = ex.renderer.domElement; let down = null;
+  el.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") return; exHover = exPick(e); el.style.cursor = exHover ? "pointer" : ""; exMark(); });
+  el.addEventListener("pointerleave", () => { exHover = null; exMark(); });
+  el.addEventListener("pointerdown", e => down = [e.clientX, e.clientY]);
+  el.addEventListener("click", e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const k = exPick(e); if (k) exSelect(k); else { exPin = null; exMark(); } }); }
+function drawExplode(now) {
+  if (!exFramed) { exFramed = true; frame(ex, new THREE.Vector3(-13, 7, 18.5), new THREE.Vector3(1.2, 0.5, 0)); }
+  // critically damped spring towards the slider
+  const dt = Math.min(0.05, (now - exLast) / 1000), w = 2 * Math.PI / 0.6, to = +$("exRange").value / 100, e = Math.exp(-w * dt), d = exNow - to, c = (exVel + w * d) * dt; exLast = now;
+  if (calm.matches) exNow = to; else { exNow = to + (d + c) * e; exVel = (exVel - w * c) * e; }
+  for (const k in exGroup) { exGroup[k].position.y = EX_Y[k] * exNow; const m = exGroup[k].userData.mat, dim = !!exHot && exHot !== k; if (m.transparent !== dim) { m.transparent = dim; m.needsUpdate = true; } m.opacity = dim ? 0.13 : 1; m.depthWrite = !dim; const ln = exGroup[k].userData.line; if (ln) ln.opacity = dim ? 0.12 : 0.55; }
+  exLbl.forEach(l => l.element.style.opacity = Math.min(1, Math.max(0, (exNow - 0.45) / 0.3)));   // the labels would overlap when assembled
+  ex.controls.update(); ex.renderer.render(ex.scene, ex.camera); ex.labels.render(ex.scene, ex.camera);
+}
+// picture of a 3D view with its labels and legend, about 2600 px wide
+function viewImage(v, draw) {
+  const box = v.host.getBoundingClientRect(), ratio = v.renderer.getPixelRatio();
+  v.renderer.setPixelRatio(Math.max(ratio, 2600 / box.width)); draw(performance.now());
+  const src = v.renderer.domElement, k = src.width / box.width, c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
+  const x = c.getContext("2d"); x.scale(k, k);
+  if (v === xr) { const g = x.createRadialGradient(0.5, 0.45, 0, 0.5, 0.45, 0.75); g.addColorStop(0, "#0d2a45"); g.addColorStop(1, "#050c16"); x.save(); x.scale(box.width, box.height); x.fillStyle = g; x.fillRect(0, 0, 1, 1); x.restore(); }
+  else { x.fillStyle = css("--panel"); x.fillRect(0, 0, box.width, box.height); }
+  x.drawImage(src, 0, 0, box.width, box.height); v.renderer.setPixelRatio(ratio);
+  const paint = (el, alpha) => {
+    const s = getComputedStyle(el); if (s.display === "none") return; alpha *= +s.opacity; if (alpha < 0.05) return;
+    const q = el.getBoundingClientRect(), X = q.left - box.left, Y = q.top - box.top; x.globalAlpha = alpha;
+    if (!/, 0\)$|^transparent$/.test(s.backgroundColor)) { x.fillStyle = s.backgroundColor; x.beginPath(); x.roundRect(X, Y, q.width, q.height, s.borderTopLeftRadius.endsWith("%") ? q.width / 2 : parseFloat(s.borderTopLeftRadius) || 0); x.fill(); }
+    if (parseFloat(s.borderTopWidth)) { x.strokeStyle = s.borderTopColor; x.lineWidth = 2; x.setLineDash([3, 2]); x.beginPath(); x.moveTo(X, Y + 1); x.lineTo(X + q.width, Y + 1); x.stroke(); x.setLineDash([]); }
+    for (const n of el.childNodes) {
+      if (n.nodeType === 1) { paint(n, alpha); x.globalAlpha = alpha; continue; }
+      if (n.nodeType !== 3) continue;
+      x.fillStyle = s.color; x.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; x.textBaseline = "middle";
+      for (const w of n.data.matchAll(/\S+/g)) { const a = document.createRange(); a.setStart(n, w.index); a.setEnd(n, w.index + w[0].length); const t = a.getBoundingClientRect(); x.fillText(w[0], t.left - box.left, (t.top + t.bottom) / 2 - box.top); }
+    }
+  };
+  [...v.labels.domElement.children, ...v.host.querySelectorAll(".xr-legend")].forEach(el => paint(el, 1)); return c;
+}
+$("xrPng").onclick = () => savePng(viewImage(xr, drawXray), `${L("xrTitle")} · ${viewHead()}`);
+$("exPng").onclick = () => savePng(viewImage(ex, drawExplode), L("exTitle"));
+$("msgXr").hidden = $("msgEx").hidden = true;
+window.xrayUpdate(); window.explodeLang();
+
 // one loop; only the visible view is drawn
 function loop(now) {
-  if (state.tab === "bridge" && bv.w) {
-    drawBridge(now); bv.controls.update(); bv.renderer.render(bv.scene, bv.camera); bv.labels.render(bv.scene, bv.camera);
+  if (state.tab === "bridge" && bridges[0].bv.w) {
+    drawBridges(now);
   } else if (state.tab === "mac" && state.macView === "3d" && mv.w) {
     window.draw3d(); mv.controls.update(); mv.renderer.render(mv.scene, mv.camera); mv.labels.render(mv.scene, mv.camera);
-  }
+  } else if (state.tab === "xray" && xr.w) drawXray(now);
+  else if (state.tab === "explode" && ex.w) drawExplode(now);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 </script>
 <script>
 // shown only if three.js could not be loaded (no internet connection)
-setTimeout(() => { if (!window.draw3d) ["msgBridge", "msg3d"].forEach(id => { const m = document.getElementById(id); m.hidden = false;
+setTimeout(() => { if (!window.draw3d) ["msgBridge", "msgBridgeB", "msg3d", "msgXr", "msgEx"].forEach(id => { const m = document.getElementById(id); m.hidden = false;
   m.textContent = L("failed3d"); }); }, 8000);
 </script>
 </body>

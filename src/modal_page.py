@@ -1,9 +1,13 @@
 """
-ENG401 - Phase 3: Rt345 modal results page (3D mode shapes of all states, MAC tables, data upload)
+ENG401 - Phase 4: Rt345 modal results page (3D mode shapes of all states, MAC tables, data upload)
 
 Usage :  python src/modal_page.py
-Output:  3.Aşama/modal_page.html  (opens in a browser, single page, Turkish / English interface)
-         tab "3B Köprü"     : mode shapes of Baseline 1-2 and Damage 1-6 at the sensor positions (three.js)
+Output:  4.Aşama/modal_page.html  (opens in a browser, single page, Turkish / English interface)
+         The phase 3 page (3.Aşama/modal_page.html) is final and is not written by this script.
+         tab "3B Köprü"     : mode shapes of Baseline 1-2 and Damage 1-6 at the sensor positions (three.js); views
+                              "Saydam model", "Yapısal bileşenler", "Teknik çizim": transparent model, exploded view
+                              and drawing of the north span with the damage locations; dimensions from the data set paper (Whelan, Gangone & Janoyan 2025,
+                              J. Bridge Eng. 30(7), 04725001, Figs. 2, 3, 5), constants in the template
          tab "MAC tabloları": MAC tables with the mean and standard deviation of the test frequencies of each
                               mode, MAC graph, frequency scatter and a 3D MAC bar graph
          tab "Veri yükle"   : change the MAC tables by editing cells or uploading a CSV / xlsx file
@@ -37,7 +41,7 @@ from bridge_3d import MODE_FOLDER as UNDAMAGED_FOLDER, SENSORS, sensor_positions
 PROJECT = Path(__file__).resolve().parents[1]
 MAC_FOLDER = PROJECT / "3.Aşama" / "Mac Değerleri" / "Mac Değerleri"
 DAMAGED_FOLDER = PROJECT / "3.Aşama" / "Hasarlı Modes Reel sayı" / "Hasarlı Modes Reel sayı"
-OUTPUT = PROJECT / "3.Aşama" / "modal_page.html"
+OUTPUT = PROJECT / "4.Aşama" / "modal_page.html"
 TEMPLATE = Path(__file__).with_name("modal_page_template.html")
 
 
