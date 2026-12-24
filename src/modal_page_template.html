@@ -683,13 +683,11 @@ const stateName = s => s.name.replace("Damage", L("damage"));
 const modeName = m => m.replace(/^Mod\b/, L("modeWord"));
 const cur = () => D.states[state.s].dirs[state.d];
 
-// remembered UI choices (this browser only)
+// the page always opens at its first view; only the language is remembered (this browser only)
 const UI = "rt345-modal-ui-v1";
-try { Object.assign(state, JSON.parse(localStorage.getItem(UI) || "{}"), { version: 0 }); } catch (_) {}
-function saveUi() {
-  const { lang, tab, s, d, full, macView, test, mode, cmp, bcmp, cs, ct, cmode, link } = state;
-  try { localStorage.setItem(UI, JSON.stringify({ lang, tab, s, d, full, macView, test, mode, cmp, bcmp, cs, ct, cmode, link })); } catch (_) {}
-}
+try { state.lang = JSON.parse(localStorage.getItem(UI) || "{}").lang ?? "tr"; } catch (_) {}
+function saveUi() { try { localStorage.setItem(UI, JSON.stringify({ lang: state.lang })); } catch (_) {} }
+history.scrollRestoration = "manual";
 
 // static texts: data-i = text, data-ih = html, data-ia = aria-label
 function applyLang() {
