@@ -75,15 +75,15 @@ Reads the mode shape files (`2.Aşama/Hasarsız Modlar_son/…`, not included in
 sensor positions from the Route 345 dataset, and writes `2.Aşama/bridge_modes_3d.html`.
 The page can be opened directly in a browser (an internet connection is needed to load three.js). It is not
 included in the repository because it embeds the mode shape values; the same mode shapes are part of the
-password protected phase 4 page (`docs/index.html`).
+password protected phase 5 page (`docs/index.html`).
 
-### Modal results page (phase 4)
+### Results page (phase 5)
 
 ```bash
 python src/modal_page.py
 ```
 
-Writes `4.Aşama/modal_page.html` (the final phase 3 page, `3.Aşama/modal_page.html`, is not changed), a single page (Turkish / English interface, switched with TR / EN) built from the files of the Civil Engineering team
+Writes `5.Aşama/modal_page.html` (the final pages of phases 3 and 4 are not changed), a single page (Turkish / English interface, switched with TR / EN) built from the files of the Civil Engineering team
 (`2.Aşama/…`, `3.Aşama/…`, not included in this repository) and the sensor positions of the Route 345 dataset:
 
 - **3B Köprü**, with four views:
@@ -98,6 +98,9 @@ Writes `4.Aşama/modal_page.html` (the final phase 3 page, `3.Aşama/modal_page.
   mean, standard deviation (n−1) and coefficient of variation of each mode's test frequencies, a frequency scatter, a MAC
   graph, an overview of all states, a comparison of the frequencies of two states on a shared axis (no mode
   matching) and a 3D MAC bar graph. Except for these statistics, the values are shown as given.
+- **Anomali tespiti:** the results of the three anomaly models (PCA–Mahalanobis, One-Class SVM, Isolation Forest) and the
+  three-level decision (normal / uncertain / anomalous) on the SDOF and Route 345 data, with the method and its limits.
+  The data are read from the tables that the `sdof_*.py` and `rt345_*.py` scripts write to `5.Aşama/`.
 - **Veri yükle:** change a MAC table by editing cells or uploading a CSV/xlsx file in the same layout (header row
   `Mod, Test_1…, MAC_i_j…`, described on the page); changes are kept only in the browser (localStorage) and can be
   downloaded as CSV.
@@ -112,12 +115,12 @@ python src/modal_page.py
 node src/encrypt_page.mjs
 ```
 
-The second command encrypts the phase 4 page (`4.Aşama/modal_page.html`). It asks for a password (at least 10 characters; or set `PAGE_PASSWORD`) and writes `docs/index.html`:
+The second command encrypts the phase 5 page (`5.Aşama/modal_page.html`). It asks for a password (at least 10 characters; or set `PAGE_PASSWORD`) and writes `docs/index.html`:
 a login form plus the page encrypted with AES-256-GCM (key from PBKDF2-SHA256, 600 000 iterations). The data cannot be
 read from the published file without the password; the password is not stored anywhere. Commit `docs/index.html` and
 enable GitHub Pages with *Settings → Pages → Deploy from a branch → main / docs*. The page only opens over https
 (or localhost), because the browser's Web Crypto API is not available elsewhere. The unencrypted page
-(`4.Aşama/modal_page.html`) is not committed.
+(`5.Aşama/modal_page.html`) is not committed.
 
 ### Report figures
 
@@ -141,7 +144,8 @@ src/
 ├── sdof_classify.py           SDOF classification
 ├── bridge_3d.py              builds the 3D visualization page
 ├── bridge_3d_template.html     page template (three.js)
-├── modal_page.py              builds the phase 4 modal results page
+├── modal_page.py              builds the phase 5 results page
+├── anomaly_page.py            data of its anomaly detection tab
 ├── modal_page_template.html   page template
 ├── encrypt_page.mjs           password protected copy for GitHub Pages (Node.js)
 └── report_figures.py              Figures 1–3 and 6 of the interim report
